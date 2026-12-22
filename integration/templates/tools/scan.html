@@ -1,0 +1,473 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Health Check — JamiiTek</title>
+<meta name="description" content="Paste your web address and see what visitors actually experience. Free, takes about five seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slip:#EFEBE3;
+  --slip-deep:#E4DFD4;
+  --ink:#191C1E;
+  --ink-soft:#5A5F62;
+  --rule:#C9C2B4;
+  --flag:#A8321E;
+  --caution:#B57315;
+  --pass:#38635A;
+  --display:'Archivo',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:var(--slip);
+  color:var(--ink);
+  font-family:var(--display);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    repeating-linear-gradient(0deg,transparent 0 3px,rgba(25,28,30,.012) 3px 4px);
+}
+
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 80px}
+
+/* ---- masthead: reads like the header of a form ---- */
+.masthead{
+  padding:32px 0 20px;
+  border-bottom:2px solid var(--ink);
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+}
+.org{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.form-no{font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.1em}
+
+/* ---- hero ---- */
+.hero{padding:52px 0 40px;border-bottom:1px solid var(--rule)}
+h1{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(2.4rem,8vw,4.1rem);
+  line-height:.94;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+  max-width:11ch;
+}
+h1 em{font-style:normal;display:block;color:var(--flag)}
+.lede{
+  margin-top:22px;max-width:46ch;font-size:1.06rem;color:var(--ink-soft);
+}
+
+/* ---- input ---- */
+.check{margin-top:34px}
+.field-label{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:8px;
+}
+.field-row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=url],input[type=text]{
+  flex:1 1 260px;
+  font-family:var(--mono);font-size:1rem;
+  padding:15px 16px;
+  border:1.5px solid var(--ink);
+  background:transparent;color:var(--ink);
+  border-radius:0;
+}
+input::placeholder{color:#9A958A}
+input:focus-visible{outline:3px solid var(--caution);outline-offset:2px}
+
+button{
+  font-family:var(--mono);font-weight:600;font-size:.88rem;
+  letter-spacing:.12em;text-transform:uppercase;
+  padding:15px 26px;
+  background:var(--ink);color:var(--slip);
+  border:1.5px solid var(--ink);cursor:pointer;border-radius:0;
+  transition:background .15s ease,color .15s ease;
+}
+button:hover:not(:disabled){background:var(--flag);border-color:var(--flag)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible{outline:3px solid var(--caution);outline-offset:2px}
+
+.hint{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:12px;letter-spacing:.04em}
+
+/* ---- status / error ---- */
+.notice{
+  margin-top:26px;padding:14px 16px;border-left:4px solid var(--flag);
+  background:var(--slip-deep);font-size:.94rem;
+}
+.notice[hidden]{display:none}
+
+/* ---- the slip: signature element ---- */
+.slip{margin-top:44px}
+.slip[hidden]{display:none}
+
+.slip-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  padding-bottom:10px;border-bottom:2px solid var(--ink);gap:14px;flex-wrap:wrap;
+}
+.subject{font-family:var(--mono);font-size:12px;letter-spacing:.06em;word-break:break-all;max-width:60%}
+.subject b{display:block;font-size:11px;color:var(--ink-soft);letter-spacing:.16em;text-transform:uppercase;font-weight:500;margin-bottom:3px}
+.issued{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+
+/* overall readout */
+.readout{
+  display:flex;align-items:center;gap:26px;
+  padding:30px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap;
+}
+.figure{font-family:var(--mono);font-weight:600;font-size:clamp(4.2rem,17vw,7rem);line-height:.82;letter-spacing:-.05em}
+.figure span{font-size:.26em;letter-spacing:0;color:var(--ink-soft)}
+.verdict{flex:1 1 220px}
+.stamp{
+  display:inline-block;font-family:var(--mono);font-weight:600;font-size:.8rem;
+  letter-spacing:.18em;text-transform:uppercase;
+  border:2px solid currentColor;padding:6px 13px;transform:rotate(-2.5deg);
+}
+.headline{margin-top:14px;font-size:1.12rem;font-weight:500;line-height:1.35;max-width:32ch}
+
+/* ruled sub-score rows with segmented gauges */
+.rows{border-bottom:2px solid var(--ink)}
+.row{
+  display:grid;grid-template-columns:8.5rem 1fr 3rem;align-items:center;gap:14px;
+  padding:13px 0;border-bottom:1px solid var(--rule);
+}
+.row:last-child{border-bottom:none}
+.row-name{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase}
+.gauge{display:flex;gap:2.5px;height:15px}
+.tick{flex:1;background:var(--rule)}
+.tick.on{background:currentColor}
+.row-val{font-family:var(--mono);font-weight:600;font-size:1rem;text-align:right}
+
+.is-bad{color:var(--flag)}
+.is-mid{color:var(--caution)}
+.is-ok{color:var(--pass)}
+
+/* email gate */
+.gate{padding:24px 0;border-bottom:1px solid var(--rule)}
+.gate[hidden]{display:none}
+.gate b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:10px}
+.gate p{max-width:48ch;font-size:1rem;color:var(--ink-soft)}
+.gate-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.gate-row input{flex:1 1 240px}
+.gate-note{font-family:var(--mono);font-size:11px;margin-top:10px;letter-spacing:.04em}
+.gate-note.bad{color:var(--flag)}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* summary + findings */
+.summary{
+  padding:24px 0;border-bottom:1px solid var(--rule);
+  font-size:1.04rem;line-height:1.62;max-width:56ch;
+}
+.findings{padding-top:24px}
+.findings h2{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  font-weight:600;color:var(--ink-soft);margin-bottom:14px;
+}
+.finding{display:grid;grid-template-columns:2.6rem 1fr;gap:10px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.sev{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;padding-top:4px}
+.finding h3{font-size:1rem;font-weight:700;line-height:1.35}
+.finding p{font-size:.92rem;color:var(--ink-soft);margin-top:4px}
+
+/* closing call to action */
+.next{
+  margin-top:40px;padding:26px;border:2px solid var(--ink);background:var(--slip-deep);
+}
+.next h2{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.next p{margin-top:9px;color:var(--ink-soft);max-width:44ch;font-size:.98rem}
+.next a{
+  display:inline-block;margin-top:18px;font-family:var(--mono);font-weight:600;
+  font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--slip);background:var(--ink);padding:13px 22px;text-decoration:none;
+}
+.next a:hover{background:var(--flag)}
+.next a:focus-visible{outline:3px solid var(--caution);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.next a.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.next a.ghost:hover{background:var(--ink);color:var(--slip)}
+footer a{color:var(--ink-soft)}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.05em}
+
+/* print-out reveal: one orchestrated moment, nothing else animates */
+.feed{opacity:0;transform:translateY(-7px)}
+.slip.printing .feed{animation:feed .38s ease forwards}
+@keyframes feed{to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .feed{opacity:1;transform:none}
+  .slip.printing .feed{animation:none}
+}
+
+@media (max-width:520px){
+  .row{grid-template-columns:6.5rem 1fr 2.4rem;gap:10px}
+  .row-name{font-size:10px;letter-spacing:.1em}
+  .subject{max-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="org">JamiiTek — Website Diagnostics</div>
+    <div class="form-no">FORM WD-01</div>
+  </header>
+
+  <section class="hero">
+    <h1>What your site<em>really looks like</em></h1>
+    <p class="lede">
+      Paste your web address. You'll get the same report we run before quoting a
+      rebuild — what loads slowly, what breaks on phones, and what Google can't read.
+      Takes about five seconds.
+    </p>
+
+    <div class="check">
+      <label class="field-label" for="url">Web address</label>
+      <div class="field-row">
+        <input id="url" type="text" inputmode="url" autocomplete="url"
+               placeholder="yourbusiness.co.tz" spellcheck="false">
+        <button id="run" type="button">Run the check</button>
+      </div>
+      <p class="hint">Free. Nothing is published. We only read the page, same as any visitor.</p>
+    </div>
+
+    <div class="notice" id="notice" hidden role="alert"></div>
+  </section>
+
+  <section class="slip" id="slip" hidden aria-live="polite">
+    <div class="slip-head feed">
+      <div class="subject"><b>Site checked</b><span id="subject-url"></span></div>
+      <div class="issued" id="issued"></div>
+    </div>
+
+    <div class="readout feed">
+      <div class="figure" id="overall">—<span>/100</span></div>
+      <div class="verdict">
+        <span class="stamp" id="stamp">—</span>
+        <p class="headline" id="headline"></p>
+      </div>
+    </div>
+
+    <div class="rows feed" id="rows"></div>
+
+    <div class="summary feed" id="summary" hidden></div>
+
+    <div class="gate feed" id="gate" hidden>
+      <b>What this means for your business</b>
+      <p>The scores above are the machine's view. Tell us where to send it and
+         we'll write out what each problem is actually costing you, in plain
+         language.</p>
+      <div class="gate-row">
+        <input id="email" type="email" inputmode="email" autocomplete="email"
+               placeholder="you@yourbusiness.co.tz" aria-label="Your email">
+        <button id="unlock" type="button">Send it</button>
+      </div>
+      <input id="company" type="text" tabindex="-1" autocomplete="off"
+             aria-hidden="true" class="trap">
+      <p class="gate-note" id="gate-note">No list, no newsletter. One report.</p>
+    </div>
+
+    <div class="findings feed">
+      <h2>What was found</h2>
+      <div id="findings"></div>
+    </div>
+
+    <div class="next feed">
+      <h2>Want this fixed?</h2>
+      <p>Send us the report and we'll show you what the same page could look like
+         rebuilt — before you pay anything.</p>
+      <div class="actions">
+        <a id="wa-link" href="#" target="_blank" rel="noopener">Talk to us on WhatsApp</a>
+        <a id="mail-link" class="ghost" href="#">Email the report</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>{{ contact_name }} · Dar es Salaam · <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></footer>
+</div>
+
+<script>
+(function () {
+  const el = id => document.getElementById(id);
+  const input = el('url'), runBtn = el('run'), notice = el('notice'), slip = el('slip');
+
+  const WHATSAPP = '{{ contact_whatsapp }}';
+  const EMAIL = '{{ contact_email }}';
+
+  let lastUrl = '';
+
+  const LABELS = {
+    design: 'Design', mobile: 'On phones', speed: 'Speed',
+    seo: 'Findable', trust: 'Trust'
+  };
+
+  const band = v => v < 40 ? 'is-bad' : v < 70 ? 'is-mid' : 'is-ok';
+
+  function gauge(value) {
+    const TICKS = 20, on = Math.round((value || 0) / 100 * TICKS);
+    let html = '<div class="gauge">';
+    for (let i = 0; i < TICKS; i++) html += `<i class="tick${i < on ? ' on' : ''}"></i>`;
+    return html + '</div>';
+  }
+
+  function showNotice(message) {
+    notice.textContent = message;
+    notice.hidden = false;
+    slip.hidden = true;
+  }
+
+  function render(data) {
+    notice.hidden = true;
+
+    el('subject-url').textContent = data.final_url || '';
+    el('issued').textContent = new Date().toLocaleDateString('en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    }).toUpperCase();
+
+    const overall = data.overall ?? 0;
+    const tone = band(overall);
+    el('overall').className = 'figure ' + tone;
+    el('overall').innerHTML = overall + '<span>/100</span>';
+
+    const stamp = el('stamp');
+    stamp.textContent = data.grade || '';
+    stamp.className = 'stamp ' + tone;
+    el('headline').textContent = data.headline || '';
+
+    el('rows').innerHTML = Object.entries(data.scores || {}).map(([key, value]) => {
+      const t = band(value);
+      return `<div class="row ${t}">
+                <span class="row-name">${LABELS[key] || key}</span>
+                ${gauge(value)}
+                <span class="row-val">${value ?? '—'}</span>
+              </div>`;
+    }).join('');
+
+    const summary = el('summary');
+    summary.textContent = data.summary || '';
+    summary.hidden = !data.summary;
+    // Score is free. The written explanation is what the email buys.
+    el('gate').hidden = Boolean(data.summary);
+    lastUrl = data.final_url || lastUrl;
+
+    el('findings').innerHTML = (data.issues || []).map(f => {
+      const t = f.severity === 'critical' ? 'is-bad'
+              : f.severity === 'major' ? 'is-mid' : '';
+      const mark = f.severity === 'critical' ? '!!'
+                 : f.severity === 'major' ? '!' : '·';
+      return `<div class="finding">
+                <span class="sev ${t}">${mark}</span>
+                <div>
+                  <h3>${escapeHtml(f.title || '')}</h3>
+                  ${f.detail ? `<p>${escapeHtml(f.detail)}</p>` : ''}
+                </div>
+              </div>`;
+    }).join('');
+
+    const plain =
+      `Hi, I ran the website check on ${data.final_url} and scored ${overall}/100. ` +
+      `Can you show me what a rebuild would look like?`;
+    el('wa-link').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(plain)}`;
+
+    const body = plain + `\n\nWhat the check found:\n` +
+      (data.issues || []).map(f => `- ${f.title}`).join('\n');
+    el('mail-link').href = `mailto:${EMAIL}` +
+      `?subject=${encodeURIComponent('Website check: ' + (data.final_url || ''))}` +
+      `&body=${encodeURIComponent(body)}`;
+
+    slip.hidden = false;
+    slip.classList.remove('printing');
+    void slip.offsetWidth;                       // restart the reveal
+    slip.classList.add('printing');
+    slip.querySelectorAll('.feed').forEach((node, i) => {
+      node.style.animationDelay = (i * 90) + 'ms';
+    });
+    slip.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  async function run() {
+    const url = input.value.trim();
+    if (!url) { showNotice('Type a web address first.'); input.focus(); return; }
+
+    runBtn.disabled = true;
+    runBtn.textContent = 'Checking…';
+    notice.hidden = true;
+
+    try {
+      const res = await fetch('/tools/scan/run/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+      if (!res.ok) { showNotice(data.error || 'That check did not go through.'); return; }
+      render(data);
+    } catch (err) {
+      showNotice('Could not reach the checker. Check your connection and try again.');
+    } finally {
+      runBtn.disabled = false;
+      runBtn.textContent = 'Run the check';
+    }
+  }
+
+  async function unlock() {
+    const emailField = el('email'), note = el('gate-note'), btn = el('unlock');
+    const email = emailField.value.trim();
+
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      note.textContent = 'That email address does not look right.';
+      note.classList.add('bad');
+      emailField.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    note.classList.remove('bad');
+    note.textContent = 'Writing your report…';
+
+    try {
+      const res = await fetch('/tools/scan/run/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: lastUrl || input.value.trim(),
+          email: email,
+          company: el('company').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        note.textContent = data.error || 'That did not go through.';
+        note.classList.add('bad');
+        return;
+      }
+      render(data);
+    } catch (err) {
+      note.textContent = 'Could not reach the checker. Try again.';
+      note.classList.add('bad');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send it';
+    }
+  }
+
+  runBtn.addEventListener('click', run);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  el('unlock').addEventListener('click', unlock);
+  el('email').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+})();
+</script>
+</body>
+</html>

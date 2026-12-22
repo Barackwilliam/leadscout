@@ -1,0 +1,18 @@
+{
+  "_comment": "Badilisha hizi na sites zako halisi. 'built' ni ulizojenga wewe, 'target' ni ambazo unajua ni mbovu.",
+  "built": [
+    "jamiitek.com",
+    "mayila-herbal.co.tz",
+    "mmexy.com"
+  ],
+  "target": [
+    "jamiitek.com",
+    "mayila-herbal.co.tz",
+    "mmexy.com",
+    "rodepoultry.co.tz",
+    "pendoessence.co.tz",
+    "charlesacademy.co.tz",
+    "agrohub.co.tz",
+    "mwangalegal.co.tz"
+  ]
+}

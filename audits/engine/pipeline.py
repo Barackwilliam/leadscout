@@ -1,0 +1,130 @@
+"""
+The orchestrator.
+
+Three depths, because they have very different costs:
+
+  QUICK   fetch + heuristics + score.        ~2s,  free.      Public scanner.
+  STANDARD  + AI summary.                    ~5s,  ~free.     After email capture.
+  DEEP      + PageSpeed + AI outreach draft. ~60s, free-ish.  Queued, hot leads only.
+
+Never run DEEP inside a web request. It will time out on Render's free tier.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass, field
+from typing import List, Optional
+
+from bs4 import BeautifulSoup
+
+from . import ai_notes, heuristics, pagespeed
+from .fetcher import FetchError, fetch
+from .scorer import ScoreCard, score
+
+logger = logging.getLogger(__name__)
+
+QUICK, STANDARD, DEEP = "quick", "standard", "deep"
+
+
+@dataclass
+class AuditReport:
+    url: str = ""
+    requested_url: str = ""
+    ok: bool = False
+    error: str = ""
+    depth: str = QUICK
+
+    scorecard: Optional[ScoreCard] = None
+    findings: List[heuristics.Finding] = field(default_factory=list)
+
+    page_title: str = ""
+    business_guess: dict = field(default_factory=dict)
+    summary: str = ""
+    outreach_draft: str = ""
+    pagespeed_mobile: Optional[pagespeed.PageSpeedResult] = None
+
+    fetch_ms: int = 0
+    total_ms: int = 0
+
+    def as_dict(self) -> dict:
+        return {
+            "url": self.url,
+            "requested_url": self.requested_url,
+            "ok": self.ok,
+            "error": self.error,
+            "depth": self.depth,
+            "page_title": self.page_title,
+            "overall": self.scorecard.overall if self.scorecard else None,
+            "grade": self.scorecard.grade if self.scorecard else "",
+            "headline": self.scorecard.headline if self.scorecard else "",
+            "scores": self.scorecard.scores if self.scorecard else {},
+            "opportunity": self.scorecard.opportunity if self.scorecard else None,
+            "opportunity_label": self.scorecard.opportunity_label if self.scorecard else "",
+            "critical_count": self.scorecard.critical_count if self.scorecard else 0,
+            "findings": [f.as_dict() for f in self.findings],
+            "summary": self.summary,
+            "business_guess": self.business_guess,
+            "fetch_ms": self.fetch_ms,
+            "total_ms": self.total_ms,
+        }
+
+
+def run(url: str, *, depth: str = QUICK, business_name: str = "",
+        psi_key: str = "", sender: str = "") -> AuditReport:
+    import time
+    started = time.perf_counter()
+    report = AuditReport(requested_url=url, depth=depth)
+
+    try:
+        fr = fetch(url)
+    except FetchError as exc:
+        report.error = str(exc)
+        report.total_ms = int((time.perf_counter() - started) * 1000)
+        return report
+
+    report.url = fr.url
+    report.fetch_ms = fr.elapsed_ms
+
+    findings = heuristics.run_all(fr)
+    card = score(findings)
+
+    report.findings = findings
+    report.scorecard = card
+    report.ok = True
+
+    soup = BeautifulSoup(fr.html, "html.parser")
+    title = soup.find("title")
+    report.page_title = title.get_text(strip=True)[:200] if title else ""
+
+    if depth in (STANDARD, DEEP):
+        try:
+            report.summary = ai_notes.write_summary(
+                card, findings, business_name=business_name or report.page_title
+            )
+        except Exception:
+            logger.exception("Summary generation failed - continuing without it.")
+
+    if depth == DEEP:
+        try:
+            text = heuristics._text_of(BeautifulSoup(fr.html, "html.parser"))[:4000]
+            report.business_guess = ai_notes.classify_business(text) or {}
+        except Exception:
+            logger.exception("Business classification failed.")
+
+        try:
+            report.pagespeed_mobile = pagespeed.run(fr.url, api_key=psi_key, strategy="mobile")
+        except Exception:
+            logger.exception("PageSpeed failed - heuristic speed score still stands.")
+
+        try:
+            name = (report.business_guess.get("business_name")
+                    or business_name or report.page_title)
+            report.outreach_draft = ai_notes.write_outreach(
+                card, findings, business_name=name, sender=sender, channel="whatsapp"
+            )
+        except Exception:
+            logger.exception("Outreach draft failed.")
+
+    report.total_ms = int((time.perf_counter() - started) * 1000)
+    return report

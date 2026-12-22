@@ -1,0 +1,142 @@
+{% comment %}
+Staff-only lead dashboard. Same diagnostic-slip visual language as the public
+scanner, but this one shows the opportunity score - the number a visitor must
+never see.
+
+Copy to jamiitek/templates/tools/leadscout_dashboard.html
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leads — LeadScout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slip:#EFEBE3; --slip-deep:#E4DFD4; --ink:#191C1E; --ink-soft:#5A5F62;
+  --rule:#C9C2B4; --flag:#A8321E; --caution:#B57315; --pass:#38635A;
+  --display:'Archivo',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--slip);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 70px}
+
+.masthead{padding:28px 0 16px;border-bottom:2px solid var(--ink);
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.org{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.form-no{font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.1em}
+
+h1{font-weight:800;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacing:-.03em;
+  text-transform:uppercase;margin:34px 0 4px}
+.sub{color:var(--ink-soft);font-size:.98rem;margin-bottom:26px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:30px}
+.tile{background:var(--slip);padding:16px 18px}
+.tile b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-soft);font-weight:500;margin-bottom:6px}
+.tile span{font-family:var(--mono);font-weight:600;font-size:1.7rem;letter-spacing:-.03em}
+
+form.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+input,select{font-family:var(--mono);font-size:.86rem;padding:10px 12px;
+  border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:0}
+button{font-family:var(--mono);font-weight:600;font-size:.8rem;letter-spacing:.12em;
+  text-transform:uppercase;padding:10px 20px;background:var(--ink);color:var(--slip);
+  border:1.5px solid var(--ink);cursor:pointer;border-radius:0}
+button:hover{background:var(--flag);border-color:var(--flag)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--caution);outline-offset:2px}
+
+table{width:100%;border-collapse:collapse;border-top:2px solid var(--ink)}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);color:var(--ink-soft);font-weight:600}
+td{padding:12px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.num{font-family:var(--mono);font-weight:600;text-align:right;width:64px}
+.biz{font-weight:700}
+.biz small{display:block;font-weight:400;font-family:var(--mono);font-size:11px;
+  color:var(--ink-soft);word-break:break-all;margin-top:2px}
+.pill{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1.5px solid currentColor}
+.is-bad{color:var(--flag)} .is-mid{color:var(--caution)} .is-ok{color:var(--pass)}
+a{color:var(--ink)}
+.empty{padding:44px 0;text-align:center;color:var(--ink-soft)}
+.err{margin:20px 0;padding:14px 16px;border-left:4px solid var(--flag);background:var(--slip-deep)}
+@media(max-width:640px){.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="org">JamiiTek — LeadScout</div>
+    <div class="form-no">STAFF ONLY</div>
+  </header>
+
+  <h1>Leads</h1>
+  <p class="sub">Opportunity is broken × alive. Anything above 75 is worth a message today.</p>
+
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+
+  {% if stats %}
+  <div class="tiles">
+    <div class="tile"><b>Total leads</b><span>{{ stats.total }}</span></div>
+    <div class="tile"><b>Hot</b><span class="is-bad">{{ stats.hot }}</span></div>
+    <div class="tile"><b>Audits run</b><span>{{ stats.audits_run }}</span></div>
+    <div class="tile"><b>Self scans</b><span>{{ stats.self_scans }}</span></div>
+    <div class="tile"><b>Avg score</b><span>{{ stats.avg_score|floatformat:0 }}</span></div>
+  </div>
+  {% endif %}
+
+  <form class="filters" method="get">
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="business name">
+    <input type="text" name="city" value="{{ request.GET.city }}" placeholder="city">
+    <select name="min_opportunity">
+      <option value="0">any opportunity</option>
+      <option value="40" {% if request.GET.min_opportunity == "40" %}selected{% endif %}>40+</option>
+      <option value="60" {% if request.GET.min_opportunity == "60" %}selected{% endif %}>60+</option>
+      <option value="75" {% if request.GET.min_opportunity == "75" %}selected{% endif %}>75+ hot</option>
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+
+  {% if leads %}
+  <table>
+    <thead>
+      <tr>
+        <th>Business</th>
+        <th class="hide-sm">City</th>
+        <th class="hide-sm">Status</th>
+        <th style="text-align:right">Score</th>
+        <th style="text-align:right">Opp</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lead in leads %}
+      <tr>
+        <td class="biz">
+          <a href="{% url 'ls-lead' lead.id %}">{{ lead.business_name|default:"—" }}</a>
+          <small>{{ lead.website }}</small>
+        </td>
+        <td class="hide-sm">{{ lead.city|default:"—" }}</td>
+        <td class="hide-sm">
+          <span class="pill">{{ lead.status }}</span>
+        </td>
+        <td class="num {% if lead.latest_score < 40 %}is-bad{% elif lead.latest_score < 70 %}is-mid{% else %}is-ok{% endif %}">
+          {{ lead.latest_score|default:"—" }}
+        </td>
+        <td class="num {% if lead.opportunity >= 75 %}is-bad{% elif lead.opportunity >= 55 %}is-mid{% endif %}">
+          {{ lead.opportunity|default:"—" }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% elif not error %}
+  <p class="empty">No leads match. Run <code>discover</code> and <code>batch_audit</code> first.</p>
+  {% endif %}
+
+</div>
+</body>
+</html>

@@ -1,0 +1,250 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ preview.business_name }} — a redesign proposal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A redesigned homepage concept for {{ preview.business_name }}.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:{{ preview.palette.ink|default:"#14181F" }};
+  --accent:{{ preview.palette.accent|default:"#0F766E" }};
+  --wash:{{ preview.palette.wash|default:"#F4F4F2" }};
+  --soft:{{ preview.palette.soft|default:"#585E66" }};
+  --line:rgba(0,0,0,.10);
+  --display:'Archivo',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--wash);color:var(--ink);font-family:var(--display);
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+
+/* ---------- framing bar: this is a proposal, say so plainly ---------- */
+.frame{background:var(--ink);color:var(--wash);padding:11px 20px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.frame b{font-weight:500;opacity:.62}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* ---------- comparison ---------- */
+.compare{padding:52px 0 30px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--soft);margin-bottom:12px}
+h1.lede{font-weight:800;font-size:clamp(1.9rem,5.2vw,3rem);line-height:1.02;
+  letter-spacing:-.035em;max-width:18ch}
+h1.lede span{color:var(--accent)}
+.lede-sub{margin-top:16px;max-width:52ch;color:var(--soft);font-size:1.05rem}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:38px}
+.pane{border:1px solid var(--line);background:#fff;overflow:hidden}
+.pane-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;padding:9px 13px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pane.now .pane-tag{color:var(--soft)}
+.pane.new .pane-tag{background:var(--accent);color:#fff;border-color:var(--accent)}
+.shot{aspect-ratio:4/3;background:var(--wash) center/cover no-repeat;
+  filter:saturate(.72)}
+.pane.new .shot{filter:none}
+@media(max-width:720px){.pair{grid-template-columns:1fr}}
+
+/* ---------- the rebuilt hero: this is the actual sales asset ---------- */
+.mock{margin:44px 0 0;border:1px solid var(--line);background:#fff;overflow:hidden}
+.mock-chrome{display:flex;align-items:center;gap:7px;padding:11px 14px;
+  border-bottom:1px solid var(--line);background:#FBFBFA}
+.dot{width:9px;height:9px;border-radius:50%;background:#D9D6D0}
+.mock-url{margin-left:9px;font-family:var(--mono);font-size:11px;color:var(--soft);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:19px 30px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.02em;font-size:1.08rem}
+.brand img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;font-size:.87rem;color:var(--soft)}
+.nav .btn{background:var(--accent);color:#fff;padding:9px 17px;font-size:.82rem;
+  font-weight:600;text-decoration:none}
+@media(max-width:700px){.nav ul{display:none}}
+
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;padding:52px 30px;
+  align-items:center}
+.hero h2{font-weight:800;font-size:clamp(1.8rem,4.4vw,2.9rem);line-height:1.03;
+  letter-spacing:-.035em}
+.hero h2 em{font-style:normal;color:var(--accent)}
+.hero p{margin-top:16px;color:var(--soft);font-size:1.04rem;max-width:40ch}
+.hero-cta{display:flex;gap:11px;margin-top:26px;flex-wrap:wrap;align-items:center}
+.hero-cta a{text-decoration:none;font-weight:600;font-size:.9rem;padding:13px 22px}
+.hero-cta .primary{background:var(--accent);color:#fff}
+.hero-cta .ghost{border:1.5px solid var(--ink);color:var(--ink)}
+.hero-shot{aspect-ratio:4/3;background:var(--ink) center/cover no-repeat;
+  border-radius:2px}
+@media(max-width:820px){.hero{grid-template-columns:1fr;padding:38px 22px}}
+
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border-top:1px solid var(--line)}
+.cell{background:#fff;padding:24px 22px}
+.cell b{display:block;font-size:1rem;font-weight:700;margin-bottom:5px}
+.cell span{color:var(--soft);font-size:.9rem}
+@media(max-width:700px){.strip{grid-template-columns:1fr}}
+
+.contactbar{display:flex;gap:22px;flex-wrap:wrap;padding:17px 30px;
+  border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;
+  color:var(--soft)}
+.contactbar b{color:var(--ink);font-weight:500}
+
+/* ---------- what changed ---------- */
+.changed{padding:52px 0 10px}
+.changed h3{font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--soft);margin-bottom:18px}
+.fixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line)}
+.fix{background:#fff;padding:20px}
+.fix b{display:block;font-size:.97rem;margin-bottom:5px}
+.fix span{color:var(--soft);font-size:.88rem}
+
+/* ---------- close ---------- */
+.close{margin:48px 0 70px;padding:34px;background:var(--ink);color:var(--wash)}
+.close h3{font-weight:800;font-size:clamp(1.4rem,3.4vw,2rem);letter-spacing:-.025em;
+  max-width:20ch}
+.close p{margin-top:12px;color:rgba(255,255,255,.66);max-width:46ch}
+.close .row{display:flex;gap:11px;margin-top:24px;flex-wrap:wrap}
+.close a{text-decoration:none;font-weight:600;font-size:.88rem;padding:14px 24px}
+.close .primary{background:var(--accent);color:#fff}
+.close .ghost{border:1.5px solid rgba(255,255,255,.4);color:var(--wash)}
+.close a:focus-visible,.hero-cta a:focus-visible{outline:3px solid var(--accent);
+  outline-offset:3px}
+
+footer{padding:0 0 46px;font-family:var(--mono);font-size:11px;color:var(--soft)}
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <span>Redesign proposal — not a live site</span>
+  <b>{{ contact_name }}</b>
+</div>
+
+<div class="wrap">
+
+  <section class="compare">
+    <div class="kicker">{{ preview.domain }}</div>
+    <h1 class="lede">Your homepage, <span>rebuilt</span>.</h1>
+    <p class="lede-sub">
+      This is a concept, built from your own photos and details. Nothing on your
+      real site has changed.
+    </p>
+
+    <div class="pair">
+      <div class="pane now">
+        <div class="pane-tag"><span>Now</span></div>
+        {% if preview.before_image %}
+          <div class="shot" style="background-image:url('{{ preview.before_image }}')"></div>
+        {% else %}
+          <div class="shot"></div>
+        {% endif %}
+      </div>
+      <div class="pane new">
+        <div class="pane-tag"><span>Proposed</span><span>↓</span></div>
+        {% if preview.hero_image %}
+          <div class="shot" style="background-image:url('{{ preview.hero_image }}')"></div>
+        {% else %}
+          <div class="shot" style="background:var(--ink)"></div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- the rebuilt fold -->
+  <section class="mock">
+    <div class="mock-chrome">
+      <i class="dot"></i><i class="dot"></i><i class="dot"></i>
+      <span class="mock-url">{{ preview.domain }}</span>
+    </div>
+
+    <nav class="nav">
+      <div class="brand">
+        {% if preview.logo %}
+          <img src="{{ preview.logo }}" alt="{{ preview.business_name }}">
+        {% else %}
+          {{ preview.business_name }}
+        {% endif %}
+      </div>
+      <ul>
+        <li>Home</li><li>Services</li><li>About</li><li>Contact</li>
+      </ul>
+      <a class="btn" href="#contact">{{ preview.cta_label|default:"Get in touch" }}</a>
+    </nav>
+
+    <div class="hero">
+      <div>
+        <h2>{{ preview.headline }}</h2>
+        <p>{{ preview.subheadline }}</p>
+        <div class="hero-cta">
+          <a class="primary" href="#contact">{{ preview.cta_label|default:"Get in touch" }}</a>
+          {% if preview.phone %}<a class="ghost" href="tel:{{ preview.phone }}">Call {{ preview.phone }}</a>{% endif %}
+        </div>
+      </div>
+      {% if preview.hero_image %}
+        <div class="hero-shot" style="background-image:url('{{ preview.hero_image }}')"></div>
+      {% else %}
+        <div class="hero-shot"></div>
+      {% endif %}
+    </div>
+
+    {% if preview.services %}
+    <div class="strip">
+      {% for s in preview.services %}
+      <div class="cell">
+        <b>{{ s.title }}</b>
+        {% if s.detail %}<span>{{ s.detail }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="contactbar" id="contact">
+      {% if preview.phone %}<span>Call <b>{{ preview.phone }}</b></span>{% endif %}
+      {% if preview.whatsapp %}<span>WhatsApp <b>{{ preview.whatsapp }}</b></span>{% endif %}
+      {% if preview.email %}<span>Email <b>{{ preview.email }}</b></span>{% endif %}
+      {% if preview.city %}<span>{{ preview.city }}</span>{% endif %}
+    </div>
+  </section>
+
+  {% if fixes %}
+  <section class="changed">
+    <h3>What this fixes</h3>
+    <div class="fixes">
+      {% for f in fixes %}
+      <div class="fix">
+        <b>{{ f.title }}</b>
+        {% if f.fix %}<span>{{ f.fix }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="close">
+    <h3>Want this built properly?</h3>
+    <p>What you're looking at is one section. The full site would carry the same
+       treatment across every page, on desktop and phone.</p>
+    <div class="row">
+      {% if contact_whatsapp %}
+      <a class="primary" target="_blank" rel="noopener"
+         href="https://wa.me/{{ contact_whatsapp }}?text={{ wa_message }}">Talk on WhatsApp</a>
+      {% endif %}
+      {% if contact_email %}
+      <a class="ghost" href="mailto:{{ contact_email }}?subject=Redesign%20for%20{{ preview.business_name|urlencode }}">Email us</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <footer>{{ contact_name }} · Dar es Salaam · Concept for {{ preview.domain }}</footer>
+
+</div>
+</body>
+</html>
