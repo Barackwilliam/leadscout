@@ -209,7 +209,17 @@ gunicorn config.wsgi:application
 ```
 
 Environment variables: everything in `.env.example`. `DATABASE_URL` comes from
-Supabase → Settings → Database → Connection string (use the pooler URL).
+Supabase → Connect → Session pooler. Render can't reach Supabase's direct
+`db.<ref>.supabase.co` host (IPv6 only), so the user is `postgres.<ref>` and the
+host is `aws-…pooler.supabase.com`.
+
+**Row level security.** Supabase serves every table in `public` through its Data
+API with a key that is meant to be public. After every `migrate`, LeadScout
+enables row level security (with no policies) on each table it owns, so that
+API sees nothing while Django, which connects as the table owner, works as
+before. The build log shows `Enabled row level security on N table(s).` the
+first time. Tests: `python manage.py test audits` (set `DATABASE_URL` to a
+PostgreSQL database to run the PostgreSQL ones).
 
 **Don't run `batch_audit` on Render.** Free-tier instances have tight memory and
 a request timeout. Crawling runs on your own machine; Render only serves the
