@@ -51,6 +51,12 @@ class HomePageTests(TestCase):
         for leak in ("{#", "#}", "{%", "copied from jamiitek.com"):
             self.assertNotIn(leak, html)
 
+    def test_home_answers_head_for_uptime_monitors(self):
+        # UptimeRobot's free plan checks with HEAD; a 405 there reads as "down".
+        res = self.client.head("/")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(self.client.post("/").status_code, 405)
+
     def test_admin_login_page_renders_without_queries(self):
         with self.assertNumQueries(0):
             res = self.client.get("/admin/login/")
