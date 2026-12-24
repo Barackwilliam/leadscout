@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ingia — JamiiTek Scan Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M19 8v11a5 5 0 0 1-10 0' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+{% include "web/_styles.html" %}
+<style>
+body{min-height:100vh;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(800px 400px at 90% -10%,rgba(20,184,166,.3),transparent 60%),
+             radial-gradient(700px 380px at -10% 0%,rgba(59,130,246,.4),transparent 60%),
+             linear-gradient(180deg,#0B1736,#0E1F47)}
+.box{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:30px;
+  box-shadow:0 24px 60px rgba(3,10,35,.45)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--teal))}
+h1{font-size:1.4rem;letter-spacing:-.02em;margin-top:22px}
+p.sub{color:var(--muted);font-size:.92rem;margin-top:2px}
+form{display:grid;gap:12px;margin-top:20px}
+label{font-size:.85rem;font-weight:600}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:12px 13px;border-radius:11px;
+  border:1px solid #D5DCE7;margin-top:5px;color:var(--ink)}
+input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.err{background:#FFF1F0;color:#9F1D12;border:1px solid #FACBC6;border-radius:11px;padding:10px 12px;font-size:.9rem}
+.btn{width:100%;margin-top:4px}
+.back{display:block;text-align:center;margin-top:16px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="box">
+  <div class="brand">
+    <span class="mark"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><path d="M19 6v13a6 6 0 0 1-12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>
+    JamiiTek Scan
+  </div>
+  <h1>Ingia kama admin</h1>
+  <p class="sub">Sehemu hii ni ya wasimamizi wa JamiiTek pekee.</p>
+
+  <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+    {% if form.errors or form.non_field_errors %}
+      <div class="err" role="alert">Jina la mtumiaji au nenosiri si sahihi. Jaribu tena.</div>
+    {% endif %}
+    {% if user.is_authenticated %}
+      <div class="err" role="alert">Umeingia kama {{ user.get_username }}, lakini huna ruhusa ya ukurasa huu.</div>
+    {% endif %}
+    <div>
+      <label for="id_username">Jina la mtumiaji</label>
+      <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="off"
+             value="{{ form.username.value|default:'' }}" required autofocus>
+    </div>
+    <div>
+      <label for="id_password">Nenosiri</label>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn primary lg" type="submit">Ingia</button>
+  </form>
+  <a class="back" href="/">← Rudi kwenye ukaguzi wa tovuti</a>
+</main>
+</body>
+</html>
