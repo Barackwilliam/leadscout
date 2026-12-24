@@ -46,6 +46,7 @@ class HomePageTests(TestCase):
         self.assertIn("Scan now", html)
         self.assertNotIn('class="ft"', html)  # big JamiiTek footer removed
         self.assertIn('class="slim"', html)
+        self.assertIn('href="https://studio.jamiitek.co.tz/"', html)  # Studio button
         # Template comments must never show as page text.
         for leak in ("{#", "#}", "{%", "copied from jamiitek.com"):
             self.assertNotIn(leak, html)
