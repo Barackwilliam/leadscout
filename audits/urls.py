@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from . import admin_api, views
+from . import admin_api, views, web_views
 
 router = DefaultRouter()
 router.register("leads", views.LeadViewSet, basename="lead")
@@ -11,7 +11,9 @@ router.register("outreach", views.OutreachViewSet, basename="outreach")
 
 urlpatterns = [
     # Public
-    path("", views.scan_page, name="scan-page"),
+    path("", web_views.home, name="scan-page"),
+    path("scan/run/", web_views.scan, name="web-scan"),
+    path("scan/unlock/", web_views.unlock, name="web-unlock"),
     path("api/scan/", views.public_scan, name="public-scan"),
     path("p/<slug:slug>/", views.preview_page, name="preview"),
 

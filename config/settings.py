@@ -34,6 +34,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.middleware.ServerTimingMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -122,6 +123,14 @@ CONTACT_WHATSAPP = os.environ.get("CONTACT_WHATSAPP", "255750910158")
 CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "info@jamiitek.com")
 CONTACT_NAME = os.environ.get("CONTACT_NAME", "JamiiTek")
 SCAN_RATE_LIMIT_PER_HOUR = int(os.environ.get("SCAN_RATE_LIMIT_PER_HOUR", "12"))
+
+# The public site: how many top issues a visitor sees before leaving details.
+SCAN_FREE_ISSUES = int(os.environ.get("SCAN_FREE_ISSUES", "3"))
+SCAN_UNLOCK_LIMIT_PER_HOUR = int(os.environ.get("SCAN_UNLOCK_LIMIT_PER_HOUR", "10"))
+
+# Sessions are only used by the admin. Reading them from memory first saves a
+# database round trip on every admin page; the database copy survives restarts.
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 
 CACHES = {"default": {
     "BACKEND": "django.core.cache.backends.locmem.LocMemCache",

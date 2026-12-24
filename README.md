@@ -320,3 +320,25 @@ start the next.
   WhatsApp to local businesses is a different and simpler situation.
 - **Don't insult the site in outreach.** Somebody built it, sometimes the owner's
   nephew. The `OUTREACH_SYSTEM` prompt forbids it — keep it that way.
+
+---
+
+## The public site (scan.jamiitek.co.tz)
+
+Visitors never need an account; login is for the admin only.
+
+| | What the visitor sees |
+|---|---|
+| **Free** | overall score, the five sub-scores, and the titles of the top 3 issues |
+| **After leaving a name + WhatsApp or email** | every issue with its evidence and fix, and the written summary |
+
+The details they leave are saved as a confirmed `Contact` on the lead.
+Change the free slice with `SCAN_FREE_ISSUES` (default 3).
+
+- `GET /` — the page. No database, session or CSRF token, gzip, `Cache-Control: public, max-age=300`.
+- `POST /scan/run/` — `{url}` → free part of the report.
+- `POST /scan/unlock/` — `{id, name, whatsapp?, email?}` → full report.
+- `/api/scan/` is unchanged, because JamiiTek's server calls it.
+
+Every response carries `Server-Timing: app;dur=<ms>`, so the server's own time
+shows in the browser's DevTools.

@@ -1,0 +1,92 @@
+/* ═══════════════════════════════════════════════════════════════
+   JamiiTek — footer ya tovuti (site/_footer.html). FAILI MOJA.
+
+   Inapakiwa na:
+     site/base.html                 (kurasa za umma)
+     docs/profile_brochure.html     (/company-profile/)
+
+   Company profile ina CSS yake yote (brochure), kwa hiyo kama jt-nav.css
+   KILA sheria hapa imefungwa ndani ya .ft, na rangi zake zimewekwa hapa
+   hapa — hazitegemei :root ya ukurasa.
+   ═══════════════════════════════════════════════════════════════ */
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url("fonts/inter-400.woff2") format('woff2')}
+@font-face{font-family:'Sora';font-weight:700;font-display:swap;src:url("fonts/sora-700.woff2") format('woff2')}
+@font-face{font-family:'Sora';font-weight:800;font-display:swap;src:url("fonts/sora-800.woff2") format('woff2')}
+
+.ft{
+  --ink:#0B1730; --navy:#0A2245; --navy-d:#0B1A36; --gold:#F5A623; --amber:#FFC456; --sun:#FF7A3D;
+  --line-l:rgba(255,255,255,.12);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --grad:linear-gradient(100deg,#FFB627 0%,var(--gold) 40%,var(--sun) 100%);
+  --mono:ui-monospace,'SF Mono','Cascadia Mono','Roboto Mono',Menlo,Consolas,monospace;
+  --wrap:1240px; --pad:18px;
+  font:400 16px/1.65 'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;text-align:left;letter-spacing:normal
+}
+@media (min-width:640px){.ft{--pad:28px}}
+@media (min-width:1100px){.ft{--pad:40px}}
+.ft *,.ft *::before,.ft *::after{box-sizing:border-box}
+.ft a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.ft p{margin:0}
+.ft ul,.ft ol{margin:0;padding:0;list-style:none}
+.ft h3,.ft h4{font-family:'Sora',system-ui,sans-serif;margin:0;letter-spacing:-.035em;line-height:1.08;font-weight:700}
+.ft img,.ft svg{display:block;max-width:100%}
+.ft button,.ft input{font:inherit;color:inherit}
+.ft button{cursor:pointer;border:0;background:none}
+.ft .wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad)}
+.ft .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ft .brand{display:flex;align-items:center;gap:10px;flex:none;margin-right:auto;font:800 21px/1 'Sora',sans-serif;letter-spacing:-.045em}
+.ft .brand img{height:40px;width:auto}
+.ft .brand em{font-style:normal;color:var(--gold)}
+.ft .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;
+  border-radius:999px;font:600 15px/1 'Sora',sans-serif;letter-spacing:-.01em;white-space:nowrap;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .25s,color .25s}
+.ft .btn:active{transform:scale(.97)}
+.ft .btn--gold{color:#2A1702;background:var(--grad);box-shadow:0 10px 26px -10px rgba(245,140,35,.7),inset 0 1px 0 rgba(255,255,255,.45)}
+.ft .btn--gold:hover{transform:translateY(-2px);box-shadow:0 16px 36px -10px rgba(255,122,61,.7),inset 0 1px 0 rgba(255,255,255,.5)}
+.ft .btn--sm{min-height:42px;padding:0 18px;font-size:14px}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}100%{box-shadow:0 0 0 9px rgba(37,211,102,0)}}
+
+.ft{position:relative;background:var(--navy-d);padding:64px 0 26px;overflow:hidden;color:#AFBBD1}
+.ft .news{display:grid;gap:16px;align-items:center;padding:clamp(20px,3vw,32px);border-radius:22px;background:linear-gradient(120deg,rgba(245,166,35,.14),rgba(34,184,224,.08));border:1px solid var(--line-l);margin-bottom:56px}
+.ft .news>*{min-width:0}
+@media (min-width:900px){.ft .news{grid-template-columns:1fr 1.1fr}}
+.ft .news h3{color:#fff;font-size:clamp(19px,1vw + 14px,25px);letter-spacing:-.03em}
+.ft .news p{font-size:14.5px;margin-top:4px}
+.ft .news__f{display:flex;flex-direction:column;gap:8px;width:100%}
+.ft .news__in{width:100%;min-width:0;height:50px;padding:0 18px;border-radius:14px;border:1px solid rgba(255,255,255,.14);outline:0;background:rgba(255,255,255,.06);color:#fff}
+.ft .news__in::placeholder{color:#8392AE}
+.ft .news__in:focus{border-color:var(--amber)}
+.ft .news__f .btn{width:100%;border-radius:14px}
+.ft .news .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ft .news__msg{min-height:0;margin-top:8px;font-size:14px}
+.ft .news__msg:empty{display:none}
+.ft .news__msg.is-ok{color:#5BE694}
+.ft .news__msg.is-err{color:#FFB08C}
+@media (min-width:560px){
+  .ft .news__f{flex-direction:row;padding:6px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+  .ft .news__in{flex:1;height:46px;border:0;background:none;border-radius:999px}
+  .ft .news__f .btn{width:auto;border-radius:999px;min-height:46px}
+}
+.ft .fgrid{display:grid;gap:34px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:900px){.ft .fgrid{grid-template-columns:1.6fr repeat(4,1fr)}}
+.ft .fab{grid-column:1/-1}
+@media (min-width:900px){.ft .fab{grid-column:auto}}
+.ft .brand{color:#fff}
+.ft .fab p{margin:16px 0;max-width:320px;font-size:14.5px}
+.ft .fst{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(37,211,102,.1);font:600 11.5px var(--mono);color:#5BE694}
+.ft .fst i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:ping 2s infinite}
+.ft .fsoc{display:flex;gap:8px;margin-top:18px}
+.ft .fsoc a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);color:#D0D8E6;transition:all .25s}
+.ft .fsoc a:hover{background:var(--gold);color:var(--navy-d)}
+.ft .fsoc svg{width:17px;height:17px}
+.ft .fcol h4{margin-bottom:14px;font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.ft .fcol ul{display:grid;gap:9px;font-size:14.5px}
+.ft .fcol a:hover{color:var(--amber)}
+.ft .fct li{display:flex;gap:9px;align-items:flex-start;overflow-wrap:anywhere}
+.ft .fct svg{width:15px;height:15px;flex:none;margin-top:4px;color:var(--gold)}
+.ft .pay{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ft .pay span{padding:5px 9px;border-radius:7px;background:rgba(255,255,255,.07);font:600 11.5px 'Inter';color:#D3DAE6}
+.ft .giant{margin:56px 0 8px;font:800 clamp(56px,18vw,280px)/.8 'Sora',sans-serif;letter-spacing:-.07em;text-align:center;white-space:nowrap;user-select:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ft .fbot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding-top:20px;border-top:1px solid var(--line-l);font-size:13px}
+.ft .fbot a:hover{color:#fff}

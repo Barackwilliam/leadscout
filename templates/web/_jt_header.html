@@ -1,0 +1,55 @@
+{% load static %}{% comment %}
+  Header and mobile sidebar copied from jamiitek.com (fraternal: site/_header.html, site/_side.html).
+  Styles: audits/static/jt/jt-nav.css, script: jt-nav.js. Links point back to www.jamiitek.com.
+{% endcomment %}
+<header class="hdr" id="hdr">
+  <i class="hdr__bar" aria-hidden="true"></i>
+  <div class="wrap hdr__in">
+    <a class="brand" href="https://www.jamiitek.com/" aria-label="JamiiTek home">
+      <picture><source srcset="{% static 'jt/img/logo-96.webp' %}" type="image/webp"><img src="{% static 'jt/img/logo-96.png' %}" alt="" width="46" height="40" fetchpriority="high"></picture>
+      <span>Jamii<em>Tek</em></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <i class="nav__pill" aria-hidden="true"></i>
+      <a href="https://www.jamiitek.com/">Home</a>
+      <a href="https://www.jamiitek.com/service/">Services</a>
+      <a href="https://www.jamiitek.com/bot/">JamiiBot</a>
+      <a href="https://www.jamiitek.com/templates/">Templates</a>
+      <a href="https://www.jamiitek.com/blog/">Blog</a>
+      <a href="https://www.jamiitek.com/About/">About</a>
+      <a href="https://www.jamiitek.com/contact/">Contact</a>
+    </nav>
+    <div class="hdr__side">
+      <a class="hdr__portal" href="https://www.jamiitek.com/portal/login/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Client Portal</a>
+      <a class="btn btn--gold btn--sm hdr__cta" href="https://www.jamiitek.com/get-started/">Start a project</a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="side"><i></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="side" id="side" aria-label="Menu" aria-hidden="true">
+  <div class="side__top">
+    <a class="brand" href="https://www.jamiitek.com/"><img src="{% static 'jt/img/logo-96.png' %}" alt="" width="40" height="35" loading="lazy"><span>Jamii<em>Tek</em></span></a>
+    <button class="side__x" id="sideX" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <nav aria-label="Mobile">
+    <a href="/" style="--i:1" class="is-on" aria-current="page"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>Check a website</a>
+    <hr>
+    <a href="https://www.jamiitek.com/" style="--i:2"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</a>
+    <a href="https://www.jamiitek.com/service/" style="--i:3"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7v7H4zm9 0h7v7h-7zM4 14h7v6H4zm9 0h7v6h-7z"/></svg></span>Services</a>
+    <a href="https://www.jamiitek.com/About/" style="--i:4"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0"/></svg></span>About</a>
+    <a href="https://www.jamiitek.com/contact/" style="--i:5"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4zm0 0 8 7 8-7"/></svg></span>Contact</a>
+    <hr>
+    <a href="https://www.jamiitek.com/bot/" style="--i:6"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm4 6h.01M15 11h.01"/></svg></span>JamiiBot</a>
+    <a href="https://www.jamiitek.com/templates/" style="--i:7"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v5H4zm0 7h7v9H4zm9 0h7v9h-7z"/></svg></span>Templates</a>
+    <a href="https://www.jamiitek.com/blog/" style="--i:8"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zm9 0v4h4M9 12h7M9 16h7"/></svg></span>Blog</a>
+    <a href="https://www.jamiitek.com/company-profile/" style="--i:9"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M18 7h2v13H7M8 9h6M8 13h6"/></svg></span>Company Profile</a>
+    <a href="https://www.jamiitek.com/portal/login/" style="--i:10"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Client Portal</a>
+  </nav>
+  <div class="side__ft">
+    <a class="btn btn--gold" href="https://www.jamiitek.com/get-started/">Start a project</a>
+    <a class="btn btn--wa" href="https://wa.me/{{ contact_whatsapp }}" target="_blank" rel="noopener">WhatsApp us</a>
+    <p>{{ contact_phone_display }} · Dar es Salaam</p>
+  </div>
+</aside>
