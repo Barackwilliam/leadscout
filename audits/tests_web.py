@@ -43,7 +43,7 @@ class HomePageTests(TestCase):
         self.assertIn("Server-Timing", res.headers)
         html = res.content.decode()
         self.assertNotIn("fonts.googleapis.com", html)
-        self.assertIn("Check now", html)
+        self.assertIn("Scan now", html)
         self.assertNotIn('class="ft"', html)  # big JamiiTek footer removed
         self.assertIn('class="slim"', html)
         # Template comments must never show as page text.

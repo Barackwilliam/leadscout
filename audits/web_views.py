@@ -235,7 +235,7 @@ def scan(request):
     if not url:
         return _error("Type a website address first.")
     if data.get("company"):
-        return _error("That check didn't go through. Please try again.")
+        return _error("That scan didn't go through. Please try again.")
 
     ip = client_ip(request)
     cached = recent_audit(url)
@@ -243,7 +243,7 @@ def scan(request):
         return JsonResponse(teaser(cached))
 
     if not rate_limit_ok(ip):
-        return _error("That's a lot of checks. Please try again in an hour.", 429)
+        return _error("That's a lot of scans. Please try again in an hour.", 429)
 
     try:
         audit = run_and_store(url, requester_ip=ip, source=Lead.Source.SELF_SCAN)
@@ -288,7 +288,7 @@ def unlock(request):
                      created_at__gte=timezone.now() - UNLOCK_WINDOW)
              .first() if _is_uuid(data.get("id")) else None)
     if audit is None:
-        return _error("This report has expired. Please check the website again.", 404)
+        return _error("This report has expired. Please scan the website again.", 404)
 
     try:
         save_contact(audit, name=name, email=email, whatsapp=whatsapp)
