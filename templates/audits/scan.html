@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free Website Check — JamiiTek Scan</title>
-<meta name="description" content="Check your website for free in a few seconds: speed, phones, Google, security and design. Get a score out of 100 and the problems costing you customers.">
+<title>Free Website Scan — JamiiTek Scan</title>
+<meta name="description" content="Scan your website for free in a few seconds: speed, phones, Google, security and design. Get a score out of 100 and the problems costing you customers.">
 <meta name="theme-color" content="#0B1736">
 <link rel="icon" type="image/png" href="{% static 'jt/img/logo-96.png' %}">
-<meta property="og:title" content="Check your website for free — JamiiTek Scan">
+<meta property="og:title" content="Scan your website for free — JamiiTek Scan">
 <meta property="og:description" content="Your website's score out of 100 in a few seconds.">
 <link rel="preload" href="{% static 'jt/fonts/sora-800.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'jt/jt-nav.css' %}">
@@ -182,20 +182,20 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
     <div class="hero-body">
       <span class="badge"><i></i>Free · Results in seconds</span>
       <h1>Is your website <span>losing you customers?</span></h1>
-      <p class="lede">Enter your web address. We check it the way a customer sees it: speed, phones, Google, security and design. You get a score out of 100.</p>
+      <p class="lede">Enter your web address. We scan it the way a customer sees it: speed, phones, Google, security and design. You get a score out of 100.</p>
 
       <form class="scanbox" id="scanform" novalidate>
         <label for="url">Website address</label>
         <input id="url" name="url" type="text" inputmode="url" autocomplete="url"
                placeholder="e.g. yourbusiness.co.tz" spellcheck="false" autocapitalize="off" required>
         <input id="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
-        <button class="btn primary lg" id="run" type="submit">Check now</button>
+        <button class="btn primary lg" id="run" type="submit">Scan now</button>
       </form>
       <div class="err" id="err" role="alert" hidden></div>
 
       <div class="progress" id="progress" hidden aria-live="polite">
         <div>Opening your website</div>
-        <div>Checking how it looks on phones</div>
+        <div>Scanning how it looks on phones</div>
         <div>Measuring speed and page weight</div>
         <div>Looking at Google and security</div>
       </div>
@@ -269,17 +269,17 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
           <div class="acts">
             <a class="btn primary" id="wa" href="#" target="_blank" rel="noopener">Chat with us on WhatsApp</a>
             <button class="btn ghost" id="print" type="button" hidden>Save as PDF</button>
-            <button class="btn ghost" id="again" type="button">Check another site</button>
+            <button class="btn ghost" id="again" type="button">Scan another site</button>
           </div>
         </div>
       </div>
     </section>
 
     <section class="block">
-      <h2 class="big">What we check</h2>
+      <h2 class="big">What we scan</h2>
       <p class="sub">Five areas that decide whether a visitor becomes a customer.</p>
       <div class="areas">
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Phones</h3><p>Most customers browse on a phone. We check your site reads well there.</p></div>
+        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Phones</h3><p>Most customers browse on a phone. We scan whether your site reads well there.</p></div>
         <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Speed</h3><p>A heavy page makes people leave before it even opens.</p></div>
         <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Google (SEO)</h3><p>If Google can't read your site, customers won't find it.</p></div>
         <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/></svg></div><h3>Security</h3><p>A valid HTTPS certificate and clear contact details build trust.</p></div>
@@ -412,7 +412,7 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
     $("aisum").textContent = d.summary || "";
     $("print").hidden = !d.full;
 
-    var msg = "Hi JamiiTek, I checked " + (d.final_url || "") + " on scan.jamiitek.co.tz and it scored " + o +
+    var msg = "Hi JamiiTek, I scanned " + (d.final_url || "") + " on scan.jamiitek.co.tz and it scored " + o +
               "/100. Can you show me what it would look like fixed?";
     $("wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
 
@@ -426,14 +426,14 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
     var url = $("url").value.trim(), btn = $("run"), err = $("err");
     err.hidden = true;
     if (!url) { showErr(err, "Type a website address first."); $("url").focus(); return; }
-    btn.disabled = true; btn.textContent = "Checking…"; progress(true);
+    btn.disabled = true; btn.textContent = "Scanning…"; progress(true);
     post("/scan/run/", {url: url, company: $("company").value}).then(function (r) {
-      if (!r.ok) { showErr(err, r.data.error || "The check didn't go through. Please try again."); return; }
+      if (!r.ok) { showErr(err, r.data.error || "The scan didn't go through. Please try again."); return; }
       render(r.data);
       $("report").scrollIntoView({behavior: "smooth", block: "start"});
     }).catch(function () {
-      showErr(err, "Couldn't reach the checker. Check your connection and try again.");
-    }).then(function () { btn.disabled = false; btn.textContent = "Check now"; progress(false); });
+      showErr(err, "Couldn't reach the scanner. Check your connection and try again.");
+    }).then(function () { btn.disabled = false; btn.textContent = "Scan now"; progress(false); });
   });
 
   $("unlockform").addEventListener("submit", function (e) {
@@ -449,7 +449,7 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
       if (!r.ok) { showErr(err, r.data.error || "That didn't go through. Please try again."); return; }
       render(r.data);
     }).catch(function () {
-      showErr(err, "Couldn't reach the checker. Please try again.");
+      showErr(err, "Couldn't reach the scanner. Please try again.");
     }).then(function () { btn.disabled = false; btn.textContent = "Unlock the full report"; });
   });
 
