@@ -214,8 +214,17 @@ def home(request):
         "contact_whatsapp": getattr(settings, "CONTACT_WHATSAPP", ""),
         "contact_email": getattr(settings, "CONTACT_EMAIL", ""),
         "contact_name": getattr(settings, "CONTACT_NAME", "JamiiTek"),
+        "contact_phone_display": _pretty_phone(getattr(settings, "CONTACT_WHATSAPP", "")),
         "free_issues": FREE_ISSUES,
     })
+
+
+def _pretty_phone(digits: str) -> str:
+    """255750910158 -> +255 750 910 158, as jamiitek.com shows it."""
+    d = re.sub(r"\D", "", digits or "")
+    if len(d) == 12:
+        return f"+{d[:3]} {d[3:6]} {d[6:9]} {d[9:]}"
+    return f"+{d}" if d else ""
 
 
 @csrf_exempt

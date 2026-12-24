@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="sw">
 <head>
 <meta charset="utf-8">
@@ -6,38 +6,32 @@
 <title>Kagua Tovuti Yako Bure — JamiiTek Scan</title>
 <meta name="description" content="Kagua tovuti yako bure kwa sekunde chache: kasi, simu, Google, usalama na muonekano. Pata alama kati ya 100 na matatizo yanayokupotezea wateja.">
 <meta name="theme-color" content="#0B1736">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M19 8v11a5 5 0 0 1-10 0' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="{% static 'jt/img/logo-96.png' %}">
 <meta property="og:title" content="Kagua tovuti yako bure — JamiiTek Scan">
 <meta property="og:description" content="Alama ya tovuti yako kati ya 100 kwa sekunde chache.">
+<link rel="preload" href="{% static 'jt/fonts/sora-800.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'jt/jt-nav.css' %}">
 {% include "web/_styles.html" %}
 <style>
 /* ---------- hero ---------- */
 .hero{position:relative;overflow:hidden;color:#fff;
-  background:radial-gradient(900px 420px at 85% -10%,rgba(20,184,166,.35),transparent 60%),
-             radial-gradient(700px 380px at -10% 10%,rgba(59,130,246,.45),transparent 60%),
-             linear-gradient(180deg,#0B1736 0%,#0E1F47 100%)}
+  background:radial-gradient(900px 420px at 88% -5%,rgba(245,166,35,.22),transparent 60%),
+             radial-gradient(700px 380px at -10% 10%,rgba(27,76,140,.7),transparent 60%),
+             linear-gradient(180deg,#0A2245 0%,#0B1A36 100%)}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
   background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
                    linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
   background-size:44px 44px;mask-image:linear-gradient(180deg,#000 10%,transparent 85%);
   -webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 85%)}
-.hero .wrap{position:relative;z-index:1;padding-top:28px;padding-bottom:84px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:-.01em}
-.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--blue),var(--teal));box-shadow:0 6px 18px rgba(37,99,235,.45)}
-.brand small{display:block;font-weight:600;font-size:.72rem;opacity:.65;letter-spacing:.08em;text-transform:uppercase}
-.top a.pill{color:#E3EAFB;text-decoration:none;font-size:.85rem;font-weight:600;
-  padding:8px 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px}
-.top a.pill:hover{background:rgba(255,255,255,.08)}
+.hero .wrap{position:relative;z-index:1;padding-top:96px;padding-bottom:84px}
 
-.hero-body{max-width:760px;margin:62px auto 0;text-align:center}
+.hero-body{max-width:760px;margin:40px auto 0;text-align:center}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;
-  padding:6px 12px;border-radius:999px;background:rgba(20,184,166,.16);color:#99F6E4;
-  border:1px solid rgba(45,212,191,.3)}
-.badge i{width:7px;height:7px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 0 4px rgba(45,212,191,.2)}
-h1{font-size:clamp(2.1rem,6.4vw,3.6rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin-top:18px}
-h1 span{background:linear-gradient(90deg,#60A5FA,#2DD4BF);-webkit-background-clip:text;background-clip:text;color:transparent}
+  padding:6px 12px;border-radius:999px;background:rgba(245,166,35,.14);color:#FFD48A;
+  border:1px solid rgba(255,196,86,.32)}
+.badge i{width:7px;height:7px;border-radius:50%;background:#FFC456;box-shadow:0 0 0 4px rgba(255,196,86,.2)}
+h1{font-family:var(--head);font-size:clamp(2.1rem,6.4vw,3.6rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin-top:18px}
+h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{margin:18px auto 0;max-width:56ch;color:#C4D0EA;font-size:1.08rem}
 
 .scanbox{margin:34px auto 0;max-width:640px;background:#fff;border-radius:18px;padding:8px;
@@ -61,8 +55,8 @@ h1 span{background:linear-gradient(90deg,#60A5FA,#2DD4BF);-webkit-background-cli
 .progress div.on,.progress div.done{opacity:1}
 .progress div::before{content:"";width:16px;height:16px;border-radius:50%;flex:none;
   border:2px solid rgba(255,255,255,.35)}
-.progress div.on::before{border-color:#2DD4BF;border-top-color:transparent;animation:spin .7s linear infinite}
-.progress div.done::before{background:#2DD4BF;border-color:#2DD4BF;animation:none}
+.progress div.on::before{border-color:#FFC456;border-top-color:transparent;animation:spin .7s linear infinite}
+.progress div.done::before{background:#FFC456;border-color:#FFC456;animation:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- report ---------- */
@@ -73,13 +67,13 @@ h1 span{background:linear-gradient(90deg,#60A5FA,#2DD4BF);-webkit-background-cli
 .ring{position:relative;width:148px;height:148px}
 .ring svg{transform:rotate(-90deg)}
 .ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.ring b{font-size:2.7rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.ring b{font-family:var(--head);font-size:2.7rem;font-weight:800;letter-spacing:-.04em;line-height:1}
 .ring small{display:block;color:var(--muted);font-size:.8rem;font-weight:600}
 .ring circle.val{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
 .site{font-size:.82rem;color:var(--muted);word-break:break-all}
 .grade{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:700;letter-spacing:.04em;
   text-transform:uppercase;padding:5px 10px;border-radius:999px}
-.verdict{font-size:1.32rem;font-weight:750;letter-spacing:-.02em;line-height:1.25;margin-top:10px;max-width:34ch}
+.verdict{font-family:var(--head);font-size:1.32rem;font-weight:750;letter-spacing:-.02em;line-height:1.25;margin-top:10px;max-width:34ch}
 .bars{display:grid;gap:12px;margin-top:18px}
 .bar{display:grid;grid-template-columns:7.8rem 1fr 2.4rem;gap:12px;align-items:center;font-size:.9rem}
 .bar .track{height:9px;border-radius:99px;background:#EEF1F6;overflow:hidden}
@@ -110,40 +104,40 @@ h1 span{background:linear-gradient(90deg,#60A5FA,#2DD4BF);-webkit-background-cli
   background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.96) 35%)}
 .gate-in{width:100%;max-width:460px;text-align:center}
 .lock{width:44px;height:44px;margin:0 auto;border-radius:12px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff}
-.gate h3{margin-top:10px;font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
+  background:var(--grad);color:#2A1702}
+.gate h3{font-family:var(--head);margin-top:10px;font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
 .gate p{color:var(--muted);font-size:.9rem;margin-top:4px}
 .form{display:grid;gap:9px;margin-top:14px;text-align:left}
 .form input{width:100%;font:inherit;font-size:.98rem;padding:12px 13px;border-radius:11px;
   border:1px solid #D5DCE7;background:#fff;color:var(--ink)}
-.form input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.form input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(245,166,35,.2)}
 .form .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .form small{color:var(--muted);font-size:.78rem;text-align:center}
 .form .bad{color:var(--bad);font-size:.85rem;text-align:center}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 
-.aisum{margin-top:12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#EFF5FF,#ECFBF8);
-  border:1px solid #D6E6FB;font-size:.98rem;line-height:1.65}
+.aisum{margin-top:12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#EEF4FC,#FFF7E8);
+  border:1px solid #D9E5F6;font-size:.98rem;line-height:1.65}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
   padding:24px 28px;border-top:1px solid var(--line);background:#FAFBFD;border-radius:0 0 20px 20px}
-.cta h2{font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
+.cta h2{font-family:var(--head);font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
 .cta p{color:var(--muted);font-size:.9rem}
 .cta .acts{display:flex;gap:10px;flex-wrap:wrap}
 
 /* ---------- static sections ---------- */
 .areas{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}
 .area{padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-.area .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#EEF4FF;color:var(--blue)}
+.area .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#FFF3DC;color:#B26A00}
 .area h3{font-size:.98rem;margin-top:12px}
 .area p{font-size:.86rem;color:var(--muted);margin-top:4px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;counter-reset:s}
 .step{padding:20px;border-radius:16px;background:#fff;border:1px solid var(--line)}
 .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;
-  border-radius:9px;background:var(--ink);color:#fff;font-weight:800;font-size:.9rem}
+  border-radius:9px;background:var(--navy);color:#FFC456;font-weight:800;font-size:.9rem;font-family:var(--head)}
 .step h3{font-size:1rem;margin-top:12px}
 .step p{font-size:.9rem;color:var(--muted);margin-top:4px}
 .block{padding:64px 0 8px}
-.block h2.big{font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.03em;font-weight:800;text-align:center}
+.block h2.big{font-family:var(--head);font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.03em;font-weight:800;text-align:center}
 .block .sub{text-align:center;color:var(--muted);margin-top:6px}
 
 footer{margin-top:64px;padding:28px 0 36px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
@@ -171,10 +165,9 @@ footer a{color:var(--muted)}
   .form .row2{grid-template-columns:1fr}
   .gate{position:relative;background:#fff}
   .ghosts{display:none}
-  .top a.pill{display:none}
 }
 @media print{
-  .hero,.block,footer,.gate,.cta .acts,.no-print{display:none!important}
+  .hdr,.side,.scrim,.hero,.block,footer,.gate,.cta .acts,.no-print{display:none!important}
   .report{margin-top:0}
   .card{box-shadow:none;border:0}
   body{background:#fff}
@@ -182,17 +175,10 @@ footer a{color:var(--muted)}
 </style>
 </head>
 <body>
+{% include "web/_jt_header.html" %}
 
-<header class="hero">
+<section class="hero">
   <div class="wrap">
-    <nav class="top">
-      <a class="brand" href="/" aria-label="JamiiTek Scan">
-        <span class="mark"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><path d="M19 6v13a6 6 0 0 1-12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>
-        <span>JamiiTek Scan<small>Ukaguzi wa tovuti</small></span>
-      </a>
-      <a class="pill" href="https://wa.me/{{ contact_whatsapp }}" rel="noopener">Ongea nasi</a>
-    </nav>
-
     <div class="hero-body">
       <span class="badge"><i></i>Bure · Majibu kwa sekunde chache</span>
       <h1>Je, tovuti yako <span>inakupotezea wateja?</span></h1>
@@ -220,7 +206,7 @@ footer a{color:var(--muted)}
       <p class="note">Hatubadilishi chochote kwenye tovuti yako. Tunasoma ukurasa kama mgeni yeyote.</p>
     </div>
   </div>
-</header>
+</section>
 
 <main>
   <div class="wrap">
@@ -474,5 +460,6 @@ footer a{color:var(--muted)}
   });
 })();
 </script>
+<script src="{% static 'jt/jt-nav.js' %}" defer></script>
 </body>
 </html>
