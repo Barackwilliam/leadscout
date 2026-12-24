@@ -43,13 +43,14 @@ class HomePageTests(TestCase):
         self.assertIn("Server-Timing", res.headers)
         html = res.content.decode()
         self.assertNotIn("fonts.googleapis.com", html)
-        self.assertIn("Kagua sasa", html)
+        self.assertIn("Check now", html)
+        self.assertIn('class="ft"', html)  # JamiiTek footer
 
     def test_admin_login_page_renders_without_queries(self):
         with self.assertNumQueries(0):
             res = self.client.get("/admin/login/")
         self.assertEqual(res.status_code, 200)
-        self.assertIn("Ingia kama admin", res.content.decode())
+        self.assertIn("Admin sign in", res.content.decode())
 
 
 class ScanTests(TestCase):

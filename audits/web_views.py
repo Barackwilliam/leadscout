@@ -233,9 +233,9 @@ def scan(request):
     data = _body(request)
     url = str(data.get("url") or "").strip()[:500]
     if not url:
-        return _error("Andika anwani ya tovuti kwanza.")
+        return _error("Type a website address first.")
     if data.get("company"):
-        return _error("Ukaguzi haukufanikiwa. Jaribu tena.")
+        return _error("That check didn't go through. Please try again.")
 
     ip = client_ip(request)
     cached = recent_audit(url)
@@ -243,16 +243,16 @@ def scan(request):
         return JsonResponse(teaser(cached))
 
     if not rate_limit_ok(ip):
-        return _error("Umefanya ukaguzi mwingi. Jaribu tena baada ya saa moja.", 429)
+        return _error("That's a lot of checks. Please try again in an hour.", 429)
 
     try:
         audit = run_and_store(url, requester_ip=ip, source=Lead.Source.SELF_SCAN)
     except Exception:
         logger.exception("Scan failed unexpectedly for %s", url)
-        return _error("Kuna hitilafu upande wetu. Jaribu tena baada ya muda mfupi.", 500)
+        return _error("Something broke on our side. Please try again in a moment.", 500)
 
     if not audit.ok:
-        return _error(audit.error or "Hatukuweza kufungua tovuti hiyo.")
+        return _error(audit.error or "We couldn't open that website.")
     return JsonResponse(teaser(audit))
 
 
@@ -261,34 +261,34 @@ def scan(request):
 def unlock(request):
     data = _body(request)
     if data.get("company"):
-        return _error("Ombi halikufanikiwa. Jaribu tena.")
+        return _error("That didn't go through. Please try again.")
 
     name = str(data.get("name") or "").strip()[:160]
     email = str(data.get("email") or "").strip()[:254]
     whatsapp_raw = str(data.get("whatsapp") or "").strip()[:40]
 
     if len(name) < 2:
-        return _error("Andika jina lako.")
+        return _error("Please enter your name.")
     whatsapp = normalise_whatsapp(whatsapp_raw) if whatsapp_raw else ""
     if whatsapp_raw and not whatsapp:
-        return _error("Namba ya WhatsApp haionekani sawa. Mfano: 0712 345 678")
+        return _error("That WhatsApp number doesn't look right. Example: 0712 345 678")
     if email:
         try:
             validate_email(email)
         except ValidationError:
-            return _error("Barua pepe haionekani sawa.")
+            return _error("That email address doesn't look right.")
     if not (email or whatsapp):
-        return _error("Weka namba ya WhatsApp au barua pepe.")
+        return _error("Add a WhatsApp number or an email.")
 
     if not _limit("unlockrate", client_ip(request), UNLOCK_LIMIT_PER_HOUR):
-        return _error("Maombi ni mengi. Jaribu tena baada ya saa moja.", 429)
+        return _error("Too many requests. Please try again in an hour.", 429)
 
     audit = (Audit.objects.select_related("lead")
              .filter(id=data.get("id"), ok=True,
                      created_at__gte=timezone.now() - UNLOCK_WINDOW)
              .first() if _is_uuid(data.get("id")) else None)
     if audit is None:
-        return _error("Ripoti hii imepitwa na muda. Kagua tovuti tena.", 404)
+        return _error("This report has expired. Please check the website again.", 404)
 
     try:
         save_contact(audit, name=name, email=email, whatsapp=whatsapp)

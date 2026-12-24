@@ -1,10 +1,10 @@
 {% load static %}<!DOCTYPE html>
-<html lang="sw">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Ingia — JamiiTek Scan Admin</title>
+<title>Sign in — JamiiTek Scan Admin</title>
 <link rel="icon" type="image/png" href="{% static 'jt/img/logo-96.png' %}">
 <link rel="preload" href="{% static 'jt/fonts/sora-800.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'jt/jt-nav.css' %}">
@@ -37,29 +37,29 @@ input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(245,166
   <div class="brand">
     <img src="{% static 'jt/img/logo-96.png' %}" alt="" width="41" height="36"><span>Jamii<em>Tek</em> Scan</span>
   </div>
-  <h1>Ingia kama admin</h1>
-  <p class="sub">Sehemu hii ni ya wasimamizi wa JamiiTek pekee.</p>
+  <h1>Admin sign in</h1>
+  <p class="sub">This area is for JamiiTek staff only.</p>
 
   <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
     {% if form.errors or form.non_field_errors %}
-      <div class="err" role="alert">Jina la mtumiaji au nenosiri si sahihi. Jaribu tena.</div>
+      <div class="err" role="alert">Wrong username or password. Please try again.</div>
     {% endif %}
     {% if user.is_authenticated %}
-      <div class="err" role="alert">Umeingia kama {{ user.get_username }}, lakini huna ruhusa ya ukurasa huu.</div>
+      <div class="err" role="alert">You are signed in as {{ user.get_username }}, but you don't have access to this page.</div>
     {% endif %}
     <div>
-      <label for="id_username">Jina la mtumiaji</label>
+      <label for="id_username">Username</label>
       <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="off"
              value="{{ form.username.value|default:'' }}" required autofocus>
     </div>
     <div>
-      <label for="id_password">Nenosiri</label>
+      <label for="id_password">Password</label>
       <input type="password" name="password" id="id_password" autocomplete="current-password" required>
     </div>
     <input type="hidden" name="next" value="{{ next }}">
-    <button class="btn primary lg" type="submit">Ingia</button>
+    <button class="btn primary lg" type="submit">Sign in</button>
   </form>
-  <a class="back" href="/">← Rudi kwenye ukaguzi wa tovuti</a>
+  <a class="back" href="/">← Back to the website check</a>
 </main>
 </body>
 </html>

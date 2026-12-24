@@ -1,16 +1,17 @@
 {% load static %}<!DOCTYPE html>
-<html lang="sw">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kagua Tovuti Yako Bure — JamiiTek Scan</title>
-<meta name="description" content="Kagua tovuti yako bure kwa sekunde chache: kasi, simu, Google, usalama na muonekano. Pata alama kati ya 100 na matatizo yanayokupotezea wateja.">
+<title>Free Website Check — JamiiTek Scan</title>
+<meta name="description" content="Check your website for free in a few seconds: speed, phones, Google, security and design. Get a score out of 100 and the problems costing you customers.">
 <meta name="theme-color" content="#0B1736">
 <link rel="icon" type="image/png" href="{% static 'jt/img/logo-96.png' %}">
-<meta property="og:title" content="Kagua tovuti yako bure — JamiiTek Scan">
-<meta property="og:description" content="Alama ya tovuti yako kati ya 100 kwa sekunde chache.">
+<meta property="og:title" content="Check your website for free — JamiiTek Scan">
+<meta property="og:description" content="Your website's score out of 100 in a few seconds.">
 <link rel="preload" href="{% static 'jt/fonts/sora-800.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'jt/jt-nav.css' %}">
+<link rel="stylesheet" href="{% static 'jt/jt-footer.css' %}">
 {% include "web/_styles.html" %}
 <style>
 /* ---------- hero ---------- */
@@ -140,9 +141,7 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
 .block h2.big{font-family:var(--head);font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.03em;font-weight:800;text-align:center}
 .block .sub{text-align:center;color:var(--muted);margin-top:6px}
 
-footer{margin-top:64px;padding:28px 0 36px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
-footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-footer a{color:var(--muted)}
+.ft{margin-top:72px}
 
 [hidden]{display:none!important}
 .reveal{animation:rise .45s ease both}
@@ -167,7 +166,7 @@ footer a{color:var(--muted)}
   .ghosts{display:none}
 }
 @media print{
-  .hdr,.side,.scrim,.hero,.block,footer,.gate,.cta .acts,.no-print{display:none!important}
+  .hdr,.side,.scrim,.hero,.block,.ft,.gate,.cta .acts,.no-print{display:none!important}
   .report{margin-top:0}
   .card{box-shadow:none;border:0}
   body{background:#fff}
@@ -180,30 +179,30 @@ footer a{color:var(--muted)}
 <section class="hero">
   <div class="wrap">
     <div class="hero-body">
-      <span class="badge"><i></i>Bure · Majibu kwa sekunde chache</span>
-      <h1>Je, tovuti yako <span>inakupotezea wateja?</span></h1>
-      <p class="lede">Weka anwani ya tovuti yako. Tutaikagua kama mteja anavyoiona: kasi, kwenye simu, Google, usalama na muonekano. Utapata alama kati ya 100.</p>
+      <span class="badge"><i></i>Free · Results in seconds</span>
+      <h1>Is your website <span>losing you customers?</span></h1>
+      <p class="lede">Enter your web address. We check it the way a customer sees it: speed, phones, Google, security and design. You get a score out of 100.</p>
 
       <form class="scanbox" id="scanform" novalidate>
-        <label for="url">Anwani ya tovuti</label>
+        <label for="url">Website address</label>
         <input id="url" name="url" type="text" inputmode="url" autocomplete="url"
-               placeholder="mfano: biasharayako.co.tz" spellcheck="false" autocapitalize="off" required>
+               placeholder="e.g. yourbusiness.co.tz" spellcheck="false" autocapitalize="off" required>
         <input id="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
-        <button class="btn primary lg" id="run" type="submit">Kagua sasa</button>
+        <button class="btn primary lg" id="run" type="submit">Check now</button>
       </form>
       <div class="err" id="err" role="alert" hidden></div>
 
       <div class="progress" id="progress" hidden aria-live="polite">
-        <div>Inafungua tovuti yako</div>
-        <div>Inakagua inavyoonekana kwenye simu</div>
-        <div>Inapima kasi na ukubwa wa kurasa</div>
-        <div>Inaangalia Google na usalama</div>
+        <div>Opening your website</div>
+        <div>Checking how it looks on phones</div>
+        <div>Measuring speed and page weight</div>
+        <div>Looking at Google and security</div>
       </div>
 
       <div class="chips" id="chips">
-        <span>Kasi</span><span>Simu</span><span>Google (SEO)</span><span>Usalama</span><span>Muonekano</span>
+        <span>Speed</span><span>Phones</span><span>Google (SEO)</span><span>Security</span><span>Design</span>
       </div>
-      <p class="note">Hatubadilishi chochote kwenye tovuti yako. Tunasoma ukurasa kama mgeni yeyote.</p>
+      <p class="note">We change nothing on your website. We read the page like any visitor.</p>
     </div>
   </div>
 </section>
@@ -219,7 +218,7 @@ footer a{color:var(--muted)}
               <circle class="val" id="ringval" cx="74" cy="74" r="62" fill="none" stroke-width="14"
                       stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"/>
             </svg>
-            <div class="num"><div><b id="overall">0</b><small>kati ya 100</small></div></div>
+            <div class="num"><div><b id="overall">0</b><small>out of 100</small></div></div>
           </div>
           <div>
             <div class="site" id="site"></div>
@@ -230,12 +229,12 @@ footer a{color:var(--muted)}
         </div>
 
         <div class="section" id="sumbox" hidden>
-          <h2>Maana yake kwa biashara yako</h2>
+          <h2>What this means for your business</h2>
           <div class="aisum" id="aisum"></div>
         </div>
 
         <div class="section">
-          <h2 id="issues-title">Matatizo makubwa tuliyoyaona</h2>
+          <h2 id="issues-title">Top problems we found</h2>
           <p class="sub" id="issues-sub"></p>
           <div class="issues" id="issues"></div>
 
@@ -244,17 +243,17 @@ footer a{color:var(--muted)}
             <div class="gate">
               <div class="gate-in">
                 <div class="lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-                <h3 id="gate-title">Fungua ripoti kamili</h3>
-                <p>Utaona kila tatizo, ushahidi tulioupata, jinsi ya kulirekebisha, na maelezo ya maana yake kwa biashara yako.</p>
+                <h3 id="gate-title">Unlock the full report</h3>
+                <p>See every problem, the evidence we found, how to fix it, and what it means for your business.</p>
                 <form class="form" id="unlockform" novalidate>
-                  <input id="name" type="text" autocomplete="name" placeholder="Jina lako" aria-label="Jina lako" required>
+                  <input id="name" type="text" autocomplete="name" placeholder="Your name" aria-label="Your name" required>
                   <div class="row2">
-                    <input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp: 0712 345 678" aria-label="Namba ya WhatsApp">
-                    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Barua pepe" aria-label="Barua pepe">
+                    <input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp: 0712 345 678" aria-label="WhatsApp number">
+                    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Email" aria-label="Email">
                   </div>
-                  <button class="btn primary" id="unlockbtn" type="submit">Fungua ripoti kamili</button>
+                  <button class="btn primary" id="unlockbtn" type="submit">Unlock the full report</button>
                   <p class="bad" id="gate-err" hidden></p>
-                  <small>Weka WhatsApp au barua pepe, moja inatosha. JamiiTek inaweza kukuandikia kuhusu ripoti hii. Hakuna matangazo ya kila siku.</small>
+                  <small>WhatsApp or email, one is enough. JamiiTek may contact you about this report. No daily marketing messages.</small>
                 </form>
               </div>
             </div>
@@ -263,63 +262,57 @@ footer a{color:var(--muted)}
 
         <div class="cta">
           <div>
-            <h2>Unataka matatizo haya yarekebishwe?</h2>
-            <p>JamiiTek inaweza kukuonyesha tovuti yako ingekuwaje ikirekebishwa, kabla hujalipa chochote.</p>
+            <h2>Want these problems fixed?</h2>
+            <p>JamiiTek can show you what your site would look like rebuilt, before you pay anything.</p>
           </div>
           <div class="acts">
-            <a class="btn primary" id="wa" href="#" target="_blank" rel="noopener">Ongea nasi WhatsApp</a>
-            <button class="btn ghost" id="print" type="button" hidden>Hifadhi kama PDF</button>
-            <button class="btn ghost" id="again" type="button">Kagua tovuti nyingine</button>
+            <a class="btn primary" id="wa" href="#" target="_blank" rel="noopener">Chat with us on WhatsApp</a>
+            <button class="btn ghost" id="print" type="button" hidden>Save as PDF</button>
+            <button class="btn ghost" id="again" type="button">Check another site</button>
           </div>
         </div>
       </div>
     </section>
 
     <section class="block">
-      <h2 class="big">Tunakagua nini?</h2>
-      <p class="sub">Maeneo matano yanayoamua kama mgeni anakuwa mteja.</p>
+      <h2 class="big">What we check</h2>
+      <p class="sub">Five areas that decide whether a visitor becomes a customer.</p>
       <div class="areas">
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Kwenye simu</h3><p>Wateja wengi wanatumia simu. Tunaangalia kama tovuti inasomeka vizuri humo.</p></div>
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Kasi</h3><p>Ukurasa mzito huwafanya watu waondoke kabla haujafunguka.</p></div>
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Google (SEO)</h3><p>Kama Google haiwezi kuisoma tovuti yako, wateja hawataipata.</p></div>
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/></svg></div><h3>Usalama</h3><p>Cheti cha usalama (HTTPS) na njia za kukupata zinajenga imani.</p></div>
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></svg></div><h3>Muonekano</h3><p>Tovuti iliyopitwa na wakati inawafanya wateja wafikiri biashara imefungwa.</p></div>
+        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Phones</h3><p>Most customers browse on a phone. We check your site reads well there.</p></div>
+        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Speed</h3><p>A heavy page makes people leave before it even opens.</p></div>
+        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Google (SEO)</h3><p>If Google can't read your site, customers won't find it.</p></div>
+        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/></svg></div><h3>Security</h3><p>A valid HTTPS certificate and clear contact details build trust.</p></div>
+        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></svg></div><h3>Design</h3><p>An outdated site makes customers think the business has closed.</p></div>
       </div>
     </section>
 
     <section class="block">
-      <h2 class="big">Inavyofanya kazi</h2>
+      <h2 class="big">How it works</h2>
       <div class="steps">
-        <div class="step"><h3>Weka anwani</h3><p>Andika anwani ya tovuti yako, mfano biasharayako.co.tz.</p></div>
-        <div class="step"><h3>Pata alama bure</h3><p>Ndani ya sekunde chache unaona alama kati ya 100 na matatizo makubwa.</p></div>
-        <div class="step"><h3>Fungua ripoti kamili</h3><p>Acha jina na WhatsApp au barua pepe upate kila tatizo na jinsi ya kulirekebisha.</p></div>
+        <div class="step"><h3>Enter your address</h3><p>Type your website address, for example yourbusiness.co.tz.</p></div>
+        <div class="step"><h3>Get a free score</h3><p>In a few seconds you see a score out of 100 and the top problems.</p></div>
+        <div class="step"><h3>Unlock the full report</h3><p>Leave your name and WhatsApp or email to see every problem and how to fix it.</p></div>
       </div>
     </section>
   </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© {{ contact_name }} · Dar es Salaam · <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></span>
-    <span><a href="https://www.jamiitek.com" rel="noopener">jamiitek.com</a> · <a href="/admin/" rel="nofollow">Admin</a></span>
-  </div>
-</footer>
+{% include "web/_jt_footer.html" %}
 
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var WHATSAPP = "{{ contact_whatsapp|escapejs }}";
   var FREE = {{ free_issues|default:3 }};
-  var LABELS = {design: "Muonekano", mobile: "Kwenye simu", speed: "Kasi", seo: "Google (SEO)", trust: "Uaminifu"};
-  var GRADES = {"Healthy": "Iko vizuri", "Minor issues": "Kasoro ndogo", "Needs work": "Inahitaji kazi",
-                "Serious problems": "Matatizo makubwa", "Critical": "Hali mbaya"};
-  var SEV = {critical: ["Kubwa sana", "g-bad"], major: ["Kubwa", "g-mid"], minor: ["Ndogo", "g-ok"]};
+  var LABELS = {design: "Design", mobile: "On phones", speed: "Speed", seo: "Google (SEO)", trust: "Trust"};
+  var GRADES = {};
+  var SEV = {critical: ["Critical", "g-bad"], major: ["Major", "g-mid"], minor: ["Minor", "g-ok"]};
   var WEAK = {
-    mobile: "Tatizo kubwa zaidi ni jinsi tovuti inavyoonekana kwenye simu.",
-    speed: "Tatizo kubwa zaidi ni kasi: kurasa zinachelewa kufunguka.",
-    seo: "Tatizo kubwa zaidi ni kwamba Google haiioni tovuti vizuri.",
-    design: "Tatizo kubwa zaidi ni muonekano uliopitwa na wakati.",
-    trust: "Tatizo kubwa zaidi ni uaminifu: wageni hawana njia rahisi ya kukupata."
+    mobile: "The biggest problem is how the site works on phones.",
+    speed: "The biggest problem is speed: pages are slow to open.",
+    seo: "The biggest problem is that Google can barely see the site.",
+    design: "The biggest problem is a design that looks out of date.",
+    trust: "The biggest problem is trust: visitors have no easy way to reach you."
   };
   var last = null;
 
@@ -333,9 +326,9 @@ footer a{color:var(--muted)}
   function verdict(d) {
     var o = d.overall || 0, s = d.scores || {}, worst = null;
     Object.keys(s).forEach(function (k) { if (s[k] != null && (worst === null || s[k] < s[worst])) worst = k; });
-    if (o >= 85) return "Tovuti yako iko katika hali nzuri. Yamebaki maboresho madogo tu.";
-    if (o >= 70) return "Tovuti inafanya kazi, lakini mambo machache yanakupotezea wageni. " + (WEAK[worst] || "");
-    return (WEAK[worst] || "Tovuti ina matatizo kadhaa yanayofaa kurekebishwa.");
+    if (o >= 85) return "Your site is in good shape. Only small improvements are left.";
+    if (o >= 70) return "The site works, but a few things are costing you visitors. " + (WEAK[worst] || "");
+    return (WEAK[worst] || "The site has several problems worth fixing.");
   }
   function showErr(box, msg) { box.textContent = msg; box.hidden = false; }
 
@@ -396,25 +389,25 @@ footer a{color:var(--muted)}
       body.appendChild(el("h3", null, f.title || ""));
       if (f.detail) body.appendChild(el("p", null, f.detail));
       if (f.fix) {
-        var fx = el("div", "fix"); fx.appendChild(el("b", null, "Jinsi ya kurekebisha: "));
+        var fx = el("div", "fix"); fx.appendChild(el("b", null, "How to fix: "));
         fx.appendChild(document.createTextNode(f.fix)); body.appendChild(fx);
       }
       item.appendChild(body); list.appendChild(item);
     });
-    if (!(d.issues || []).length) list.appendChild(el("p", "sub", "Hatukupata tatizo kubwa. Hongera!"));
+    if (!(d.issues || []).length) list.appendChild(el("p", "sub", "We found no major problems. Well done!"));
 
-    $("issues-title").textContent = d.full ? "Matatizo yote tuliyoyaona" : "Matatizo makubwa tuliyoyaona";
+    $("issues-title").textContent = d.full ? "All problems we found" : "Top problems we found";
     $("issues-sub").textContent = d.full
-      ? d.issue_count + " kwa jumla, makubwa kwanza."
-      : (d.locked_count > 0 ? "Unaona " + Math.min(FREE, d.issue_count) + " kati ya " + d.issue_count + "." : "");
+      ? d.issue_count + " in total, worst first."
+      : (d.locked_count > 0 ? "Showing " + Math.min(FREE, d.issue_count) + " of " + d.issue_count + "." : "");
     $("locked").hidden = d.full || !d.locked_count;
-    $("gate-title").textContent = "Fungua matatizo " + d.locked_count + " yaliyobaki";
+    $("gate-title").textContent = "Unlock the other " + d.locked_count + " problems";
     $("sumbox").hidden = !d.summary;
     $("aisum").textContent = d.summary || "";
     $("print").hidden = !d.full;
 
-    var msg = "Habari JamiiTek, nimekagua tovuti " + (d.final_url || "") + " kwenye scan.jamiitek.co.tz na imepata alama " + o +
-              "/100. Naomba mnionyeshe ingekuwaje ikirekebishwa.";
+    var msg = "Hi JamiiTek, I checked " + (d.final_url || "") + " on scan.jamiitek.co.tz and it scored " + o +
+              "/100. Can you show me what it would look like fixed?";
     $("wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
 
     var rep = $("report");
@@ -426,15 +419,15 @@ footer a{color:var(--muted)}
     e.preventDefault();
     var url = $("url").value.trim(), btn = $("run"), err = $("err");
     err.hidden = true;
-    if (!url) { showErr(err, "Andika anwani ya tovuti kwanza."); $("url").focus(); return; }
-    btn.disabled = true; btn.textContent = "Inakagua…"; progress(true);
+    if (!url) { showErr(err, "Type a website address first."); $("url").focus(); return; }
+    btn.disabled = true; btn.textContent = "Checking…"; progress(true);
     post("/scan/run/", {url: url, company: $("company").value}).then(function (r) {
-      if (!r.ok) { showErr(err, r.data.error || "Ukaguzi haukufanikiwa. Jaribu tena."); return; }
+      if (!r.ok) { showErr(err, r.data.error || "The check didn't go through. Please try again."); return; }
       render(r.data);
       $("report").scrollIntoView({behavior: "smooth", block: "start"});
     }).catch(function () {
-      showErr(err, "Imeshindikana kufikia huduma. Angalia mtandao wako kisha ujaribu tena.");
-    }).then(function () { btn.disabled = false; btn.textContent = "Kagua sasa"; progress(false); });
+      showErr(err, "Couldn't reach the checker. Check your connection and try again.");
+    }).then(function () { btn.disabled = false; btn.textContent = "Check now"; progress(false); });
   });
 
   $("unlockform").addEventListener("submit", function (e) {
@@ -443,15 +436,15 @@ footer a{color:var(--muted)}
     var body = {id: last && last.id, name: $("name").value.trim(), whatsapp: $("whatsapp").value.trim(),
                 email: $("email").value.trim(), company: $("company").value};
     err.hidden = true;
-    if (body.name.length < 2) { showErr(err, "Andika jina lako."); $("name").focus(); return; }
-    if (!body.whatsapp && !body.email) { showErr(err, "Weka namba ya WhatsApp au barua pepe."); $("whatsapp").focus(); return; }
-    btn.disabled = true; btn.textContent = "Inaandaa ripoti…";
+    if (body.name.length < 2) { showErr(err, "Please enter your name."); $("name").focus(); return; }
+    if (!body.whatsapp && !body.email) { showErr(err, "Add a WhatsApp number or an email."); $("whatsapp").focus(); return; }
+    btn.disabled = true; btn.textContent = "Preparing your report…";
     post("/scan/unlock/", body).then(function (r) {
-      if (!r.ok) { showErr(err, r.data.error || "Ombi halikufanikiwa. Jaribu tena."); return; }
+      if (!r.ok) { showErr(err, r.data.error || "That didn't go through. Please try again."); return; }
       render(r.data);
     }).catch(function () {
-      showErr(err, "Imeshindikana kufikia huduma. Jaribu tena.");
-    }).then(function () { btn.disabled = false; btn.textContent = "Fungua ripoti kamili"; });
+      showErr(err, "Couldn't reach the checker. Please try again.");
+    }).then(function () { btn.disabled = false; btn.textContent = "Unlock the full report"; });
   });
 
   $("print").addEventListener("click", function () { window.print(); });
