@@ -44,7 +44,8 @@ class HomePageTests(TestCase):
         html = res.content.decode()
         self.assertNotIn("fonts.googleapis.com", html)
         self.assertIn("Check now", html)
-        self.assertIn('class="ft"', html)  # JamiiTek footer
+        self.assertNotIn('class="ft"', html)  # big JamiiTek footer removed
+        self.assertIn('class="slim"', html)
         # Template comments must never show as page text.
         for leak in ("{#", "#}", "{%", "copied from jamiitek.com"):
             self.assertNotIn(leak, html)

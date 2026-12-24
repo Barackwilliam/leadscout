@@ -11,7 +11,6 @@
 <meta property="og:description" content="Your website's score out of 100 in a few seconds.">
 <link rel="preload" href="{% static 'jt/fonts/sora-800.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'jt/jt-nav.css' %}">
-<link rel="stylesheet" href="{% static 'jt/jt-footer.css' %}">
 {% include "web/_styles.html" %}
 <style>
 /* ---------- hero ---------- */
@@ -141,7 +140,9 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
 .block h2.big{font-family:var(--head);font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.03em;font-weight:800;text-align:center}
 .block .sub{text-align:center;color:var(--muted);margin-top:6px}
 
-.ft{margin-top:72px}
+.slim{margin-top:64px;padding:22px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+.slim .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.slim a{color:var(--muted)}
 
 [hidden]{display:none!important}
 .reveal{animation:rise .45s ease both}
@@ -166,7 +167,7 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
   .ghosts{display:none}
 }
 @media print{
-  .hdr,.side,.scrim,.hero,.block,.ft,.gate,.cta .acts,.no-print{display:none!important}
+  .hdr,.side,.scrim,.hero,.block,.slim,.gate,.cta .acts,.no-print{display:none!important}
   .report{margin-top:0}
   .card{box-shadow:none;border:0}
   body{background:#fff}
@@ -297,7 +298,12 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
   </div>
 </main>
 
-{% include "web/_jt_footer.html" %}
+<footer class="slim">
+  <div class="wrap">
+    <span>© {% now "Y" %} JamiiTek</span>
+    <a href="https://www.jamiitek.com/" rel="noopener">jamiitek.com</a>
+  </div>
+</footer>
 
 <script>
 (function () {
