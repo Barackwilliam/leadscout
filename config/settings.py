@@ -106,6 +106,10 @@ CORS_ALLOWED_ORIGINS = [
     o for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",") if o
 ]
 
+# Shared secret for the read-only admin API used by JamiiTek Manage
+# (audits/admin_api.py). Empty = the endpoint answers 404.
+JAMIITEK_ADMIN_KEY = os.environ.get("JAMIITEK_ADMIN_KEY", "")
+
 # --- Engine configuration --------------------------------------------------
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
