@@ -73,16 +73,58 @@ h1 span{color:var(--acc)}
 .steps3 b{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--acc-soft);
   color:var(--acc);font-family:var(--head);font-size:.9rem}
 
-/* ---------- progress ---------- */
-.progress{max-width:560px;margin:20px 0 0;text-align:left;color:var(--muted);font-size:.92rem;
-  display:grid;gap:8px}
-.progress div{display:flex;align-items:center;gap:10px;opacity:.35;transition:opacity .25s}
-.progress div.on,.progress div.done{opacity:1}
-.progress div::before{content:"";width:16px;height:16px;border-radius:50%;flex:none;
-  border:2px solid #D5DAE3}
-.progress div.on::before{border-color:var(--acc-2);border-top-color:transparent;animation:spin .7s linear infinite}
-.progress div.done::before{background:var(--acc-2);border-color:var(--acc-2);animation:none}
+/* ---------- scanning animation (pure CSS + a few lines of JS, no library) ---------- */
 @keyframes spin{to{transform:rotate(360deg)}}
+.scanfx{position:relative;max-width:560px;margin:22px auto 0;text-align:left;border-radius:20px;overflow:hidden;
+  background:#0B1220;color:#CBD5E1;border:1px solid #1E293B;
+  box-shadow:0 30px 70px -30px rgba(234,88,12,.55),0 0 0 1px rgba(249,115,22,.12);animation:fxin .35s ease both}
+@keyframes fxin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.fx-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #1E293B;font-size:.85rem}
+.fx-top b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-dot{width:9px;height:9px;border-radius:50%;background:#F97316;flex:none;box-shadow:0 0 0 0 rgba(249,115,22,.7);animation:ping 1.2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(249,115,22,0)}100%{box-shadow:0 0 0 0 rgba(249,115,22,0)}}
+.fx-pct{margin-left:auto;font:800 1.05rem/1 var(--head);color:#FDBA74;font-variant-numeric:tabular-nums}
+.fx-stage{position:relative;height:190px;margin:14px 16px 0;border-radius:12px;overflow:hidden;background:#0F172A;
+  border:1px solid #1E293B;
+  background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);
+  background-size:18px 18px}
+.fx-page{position:absolute;inset:12px;display:grid;grid-template-rows:14px 54px 1fr;gap:10px}
+.fx-page i{display:block;border-radius:6px;background:#1E293B}
+.fx-nav{display:flex;gap:8px}.fx-nav i{height:14px;width:16%}.fx-nav i:first-child{width:24%;background:#334155}
+.fx-hero{background:#1E293B;border-radius:8px}
+.fx-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fx-cards i{height:100%}
+.fx-beam{position:absolute;left:0;right:0;top:-40%;height:40%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(249,115,22,.08) 60%,rgba(249,115,22,.35) 96%,#FB923C 100%);
+  animation:beam 1.9s cubic-bezier(.45,0,.55,1) infinite}
+.fx-beam::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#FDBA74;box-shadow:0 0 14px 3px rgba(249,115,22,.85)}
+@keyframes beam{to{top:100%}}
+.fx-hit{position:absolute;padding:3px 7px;border-radius:6px;font:700 .68rem/1 var(--font);letter-spacing:.03em;
+  color:#FFEDD5;background:rgba(234,88,12,.85);box-shadow:0 0 0 1px rgba(253,186,116,.6),0 6px 16px -6px rgba(249,115,22,.9);
+  opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.fx-hit::before{content:"";position:absolute;inset:-6px;border:1px solid rgba(253,186,116,.7);border-radius:9px;animation:ping2 1.4s infinite}
+@keyframes ping2{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+.fx-hit.show{opacity:1;transform:none}
+.fx-hit.h1{left:16px;top:16px}.fx-hit.h2{right:18px;top:46px}.fx-hit.h3{left:38%;top:86px}.fx-hit.h4{left:18px;bottom:22px}.fx-hit.h5{right:22px;bottom:30px}
+.fx-bar{height:4px;margin:14px 16px 0;border-radius:99px;background:#1E293B;overflow:hidden}
+.fx-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#FB923C,#EA580C);
+  box-shadow:0 0 12px rgba(249,115,22,.8);transition:width .25s linear}
+.fx-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:14px 16px 0;font-size:.84rem}
+.fx-steps div{display:flex;align-items:center;gap:8px;opacity:.4;transition:opacity .25s}
+.fx-steps div.on,.fx-steps div.done{opacity:1;color:#fff}
+.fx-steps div::before{content:"";width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #334155}
+.fx-steps div.on::before{border-color:#F97316;border-top-color:transparent;animation:spin .7s linear infinite}
+.fx-steps div.done::before{border-color:#22C55E;background:#22C55E;
+  animation:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1220' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");
+  background-size:10px;background-position:center;background-repeat:no-repeat}
+.fx-log{height:86px;margin:12px 16px 16px;padding:10px 12px;border-radius:10px;background:#020617;border:1px solid #1E293B;
+  font:500 .76rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#94A3B8;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 45%);mask-image:linear-gradient(180deg,transparent,#000 45%)}
+.fx-log span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fxin .25s ease both}
+.fx-log b{color:#4ADE80;font-weight:600}
+.fx-log em{color:#FDBA74;font-style:normal}
+@media (max-width:480px){.fx-steps{grid-template-columns:1fr}.fx-stage{height:160px}}
 
 /* ---------- report ---------- */
 .report{margin-top:8px;position:relative;z-index:2}
@@ -215,11 +257,21 @@ h1 span{color:var(--acc)}
         </form>
         <div class="err" id="err" role="alert" hidden></div>
 
-        <div class="progress" id="progress" hidden aria-live="polite">
-          <div>Opening your website</div>
-          <div>Checking how it looks on phones</div>
-          <div>Measuring speed</div>
-          <div>Looking at Google and security</div>
+        <div class="scanfx" id="progress" hidden>
+          <div class="fx-top"><span class="fx-dot" aria-hidden="true"></span><span>Scanning <b id="fxhost"></b></span><b class="fx-pct" id="fxpct" aria-hidden="true">0%</b></div>
+          <div class="fx-stage" aria-hidden="true">
+            <div class="fx-page"><div class="fx-nav"><i></i><i></i><i></i><i></i></div><div class="fx-hero"></div><div class="fx-cards"><i></i><i></i><i></i></div></div>
+            <i class="fx-beam"></i>
+            <span class="fx-hit h1">SSL</span><span class="fx-hit h2">Speed</span><span class="fx-hit h3">Mobile</span><span class="fx-hit h4">SEO</span><span class="fx-hit h5">Contact</span>
+          </div>
+          <div class="fx-bar" aria-hidden="true"><i id="fxbar"></i></div>
+          <div class="fx-steps" id="fxsteps" aria-live="polite">
+            <div>Opening your website</div>
+            <div>Checking how it looks on phones</div>
+            <div>Measuring speed</div>
+            <div>Looking at Google and security</div>
+          </div>
+          <div class="fx-log" id="fxlog" aria-hidden="true"></div>
         </div>
         <p class="note" id="chips"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>We only read your public page. Nothing on your site changes.</p>
       </div>
@@ -350,17 +402,51 @@ h1 span{color:var(--acc)}
       });
   }
 
-  var timer = null;
-  function progress(on) {
-    var box = $("progress"), rows = box.children, i = 0;
-    clearInterval(timer);
+  var timers = [];
+  var LOG = [
+    ["Resolving DNS", "done"], ["Connecting to the site", "done"], ["Checking SSL certificate", "done"],
+    ["Downloading the page", "done"], ["Measuring time to first byte", "done"], ["Counting page weight", "done"],
+    ["Testing phone layout (390 px)", "done"], ["Checking viewport and tap targets", "done"],
+    ["Reading title and description", "done"], ["Checking headings structure", "done"],
+    ["Looking for sitemap and robots.txt", "done"], ["Checking image alt text", "done"],
+    ["Looking for WhatsApp and phone", "done"], ["Checking social sharing tags", "done"],
+    ["Comparing design patterns", "done"], ["Scoring results", "..."]
+  ];
+  function clearFx() { timers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); timers = []; }
+  function progress(on, host) {
+    var box = $("progress"), rows = $("fxsteps").children, hits = box.querySelectorAll(".fx-hit");
+    var bar = $("fxbar"), pct = $("fxpct"), log = $("fxlog");
+    clearFx();
     for (var k = 0; k < rows.length; k++) rows[k].className = "";
+    for (var h = 0; h < hits.length; h++) hits[h].classList.remove("show");
     box.hidden = !on; $("chips").hidden = on;
     if (!on) return;
+    $("fxhost").textContent = (host || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    log.textContent = ""; bar.style.width = "0%"; pct.textContent = "0%";
+    var p = 0, step = 0, li = 0, hi = 0;
     rows[0].className = "on";
-    timer = setInterval(function () {
-      if (i < rows.length - 1) { rows[i].className = "done"; i++; rows[i].className = "on"; }
-    }, 900);
+    timers.push(setInterval(function () {
+      p += (96 - p) * 0.014; bar.style.width = p.toFixed(1) + "%"; pct.textContent = Math.floor(p) + "%";
+    }, 120));
+    timers.push(setInterval(function () {
+      if (step < rows.length - 1) { rows[step].className = "done"; step++; rows[step].className = "on"; }
+    }, 3200));
+    timers.push(setInterval(function () {
+      if (hi < hits.length) hits[hi++].classList.add("show");
+    }, 900));
+    timers.push(setInterval(function () {
+      if (li >= LOG.length) return;
+      var row = el("span"); row.appendChild(el("em", null, "› "));
+      row.appendChild(document.createTextNode(LOG[li][0] + " … ")); row.appendChild(el("b", null, LOG[li][1]));
+      log.appendChild(row); while (log.children.length > 5) log.removeChild(log.firstChild); li++;
+    }, 950));
+  }
+  function finishFx(done) {
+    clearFx();
+    var rows = $("fxsteps").children;
+    for (var k = 0; k < rows.length; k++) rows[k].className = "done";
+    $("fxbar").style.width = "100%"; $("fxpct").textContent = "100%";
+    timers.push(setTimeout(function () { progress(false); done(); }, 450));
   }
 
   function render(d) {
@@ -437,14 +523,18 @@ h1 span{color:var(--acc)}
     var url = $("url").value.trim(), btn = $("run"), err = $("err");
     err.hidden = true;
     if (!url) { showErr(err, "Type a website address first."); $("url").focus(); return; }
-    btn.disabled = true; btn.textContent = "Scanning…"; progress(true);
+    btn.disabled = true; btn.textContent = "Scanning…"; progress(true, url);
+    var reset = function () { btn.disabled = false; btn.textContent = "Scan my website"; };
     post("/scan/run/", {url: url, company: $("company").value}).then(function (r) {
-      if (!r.ok) { showErr(err, r.data.error || "The scan didn't go through. Please try again."); return; }
-      render(r.data);
-            $("report").scrollIntoView({behavior: "smooth", block: "start"});
+      if (!r.ok) { progress(false); reset(); showErr(err, r.data.error || "The scan didn't go through. Please try again."); return; }
+      finishFx(function () {
+        reset(); render(r.data);
+        $("report").scrollIntoView({behavior: "smooth", block: "start"});
+      });
     }).catch(function () {
+      progress(false); reset();
       showErr(err, "Couldn't reach the scanner. Check your connection and try again.");
-    }).then(function () { btn.disabled = false; btn.textContent = "Scan my website"; progress(false); });
+    });
   });
 
   $("unlockform").addEventListener("submit", function (e) {
