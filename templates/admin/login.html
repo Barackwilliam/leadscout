@@ -53,7 +53,7 @@ details.local[open] summary{display:none}
     <img src="{% static 'jt/img/logo-96.png' %}" alt="" width="23" height="20">Ingia kwa akaunti ya Manage
   </a>
   <p class="sso-note">Username, password na 2FA zile zile za JamiiTek Manage.</p>
-  <details class="local"{% if form.errors or form.non_field_errors %} open{% endif %}>
+  <details class="local"{% if form.errors or form.non_field_errors or request.GET.akiba %} open{% endif %}>
   <summary>Ingia kwa password ya hapa (akiba)</summary>
   <div class="or">au</div>
   {% endif %}

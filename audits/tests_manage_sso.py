@@ -50,14 +50,42 @@ class ManageSsoTest(TestCase):
     def finish(self, tok):
         return self.client.get("/sso/manage/callback/", {"token": tok})
 
-    def test_login_page_shows_manage_button(self):
-        r = self.client.get("/admin/login/?next=/admin/")
+    def test_admin_login_goes_straight_to_manage(self):
+        r = self.client.get("/admin/login/?next=/admin/audits/")
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r["Location"], "/sso/manage/?next=%2Fadmin%2Faudits%2F")
+        # Admin pages send visitors to /admin/login/, so they land on Manage too.
+        r = self.client.get("/admin/", follow=True)
+        self.assertEqual(r.redirect_chain[-1][0].split("?")[0],
+                         "https://www.jamiitek.com/manage/sso/scan/")
+
+    def test_local_form_stays_behind_akiba(self):
+        r = self.client.get("/admin/login/?akiba=1&next=/admin/")
+        self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Ingia kwa akaunti ya Manage")
-        self.assertContains(r, 'href="/sso/manage/?next=%2Fadmin%2F"')
+        self.assertContains(r, 'name="password"')
+
+    def test_local_password_login_still_works(self):
+        User.objects.create_superuser("mmiliki", password="x-" + secrets.token_urlsafe(12))
+        u = User.objects.get(username="mmiliki")
+        pw = "pw-" + secrets.token_urlsafe(12)
+        u.set_password(pw)
+        u.save()
+        r = self.client.post("/admin/login/?akiba=1&next=/admin/",
+                             {"username": "mmiliki", "password": pw, "next": "/admin/"})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r["Location"], "/admin/")
+
+    def test_signed_in_admin_skips_manage(self):
+        self.finish(token(self.begin()))
+        r = self.client.get("/admin/login/")
+        self.assertEqual(r.status_code, 302)
+        self.assertNotIn("/sso/manage/", r["Location"])
 
     @override_settings(MANAGE_SSO_SECRET="")
     def test_off_without_secret(self):
         r = self.client.get("/admin/login/")
+        self.assertEqual(r.status_code, 200)
         self.assertNotContains(r, "Ingia kwa akaunti ya Manage")
         self.assertEqual(self.client.get("/sso/manage/").status_code, 404)
         self.assertEqual(self.client.get("/sso/manage/callback/?token=x").status_code, 404)
