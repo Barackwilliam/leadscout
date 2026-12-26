@@ -319,6 +319,15 @@ class Outreach(models.Model):
         self.lead.save(update_fields=["status"])
 
 
+DEFAULT_SKIP_DOMAINS = (
+    "jamiitek.com,jamiitek.co.tz,sakinah.co.tz,zanzibarafterdark.com,charlesacademy.co.tz,"
+    "sunriseandsunsetsafaris.com,mmexy.com,tryvis.co.tz,eastafricaagrohub.co.tz,"
+    "rinatourstanzania.com,hikerstore.co.tz,pendoessence.co.tz,developmentppsolution.co.tz,"
+    "kilimocom.ct.ws,kilimocom.store,nalalahouse.com,wemasatanzania.org,mudandaza.com,"
+    "wlife.online,kilimoni.co.tz"
+)
+
+
 class PipelineState(models.Model):
     """Settings and progress of the background lead pipeline. One row (pk=1).
 
@@ -340,6 +349,14 @@ class PipelineState(models.Model):
     audits_per_step = models.PositiveSmallIntegerField(default=3)
     drafts_per_step = models.PositiveSmallIntegerField(default=5)
     step_every_minutes = models.PositiveSmallIntegerField(default=5)
+    search_every_minutes = models.PositiveSmallIntegerField(
+        default=15, help_text="Minimum gap between OpenStreetMap searches (fair use).")
+    skip_domains = models.TextField(
+        default=DEFAULT_SKIP_DOMAINS, blank=True,
+        help_text="Comma-separated. JamiiTek's own sites and clients: never audited "
+                  "as leads, never drafted.",
+    )
+    next_search_at = models.DateTimeField(null=True, blank=True)
 
     cursor = models.PositiveIntegerField(default=0)
     day = models.DateField(null=True, blank=True)
@@ -367,6 +384,15 @@ class PipelineState(models.Model):
 
     def group_list(self):
         return [g.strip() for g in self.groups.split(",") if g.strip()]
+
+    def skip_list(self):
+        return [d.strip().lower().removeprefix("www.") for d in self.skip_domains.split(",")
+                if d.strip()]
+
+    def is_skipped(self, url: str) -> bool:
+        from urllib.parse import urlparse
+        host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+        return bool(host) and any(host == d or host.endswith("." + d) for d in self.skip_list())
 
 
 class PitchPoster(models.Model):
