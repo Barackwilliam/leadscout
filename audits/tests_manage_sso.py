@@ -7,6 +7,7 @@ import base64
 import hashlib
 import hmac
 import json
+import secrets
 import time
 from urllib.parse import parse_qs, urlparse
 
@@ -120,7 +121,7 @@ class ManageSsoTest(TestCase):
         self.assertEqual(self.finish(token(state, superuser=False)).status_code, 403)
 
     def test_local_account_with_password_is_not_taken_over(self):
-        User.objects.create_user("manage.william", password="mgeni-pass-123")
+        User.objects.create_user("manage.william", password=secrets.token_urlsafe(16))
         r = self.finish(token(self.begin()))
         self.assertEqual(r.status_code, 403)
         u = User.objects.get(username="manage.william")
