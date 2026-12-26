@@ -260,6 +260,7 @@ def draft(state: PipelineState) -> int:
             lead.pipeline_note = SKIPPED_NOTE
             lead.save(update_fields=["status", "pipeline_note", "updated_at"])
             continue
+        _poster_first(lead)
         new = outreach.make_drafts(lead)
         if new:
             made += len(new)
@@ -267,6 +268,21 @@ def draft(state: PipelineState) -> int:
             lead.pipeline_note = NO_CONTACT_NOTE
             lead.save(update_fields=["pipeline_note", "updated_at"])
     return made
+
+
+def _poster_first(lead: Lead):
+    """Hot leads get their sample poster before the draft, so the message can
+    link to it. A failed poster never blocks the draft."""
+    from . import studio
+    from .models import PitchPoster
+    if not studio.configured() or (lead.opportunity or 0) < POSTER_MIN_OPPORTUNITY:
+        return
+    if PitchPoster.objects.filter(lead=lead).exists():
+        return
+    try:
+        studio.make_poster(lead)
+    except Exception:
+        logger.exception("Poster before draft failed for %s", lead.pk)
 
 
 def poster(state: PipelineState) -> int:

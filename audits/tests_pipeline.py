@@ -263,8 +263,10 @@ class StudioPosterTests(TestCase):
         poster = studio.make_poster(lead)
         self.assertIsNotNone(poster)
         sent = post.call_args.kwargs["json"]
-        self.assertEqual(sent["headline"], "Hoteli Nzuri")
-        self.assertIn("0754123456", sent["call_to_action"])
+        self.assertEqual(sent["template"], "pitch")
+        self.assertEqual(sent["business_name"], "Hoteli Nzuri")
+        self.assertEqual(sent["phone"], "0754 123 456")
+        self.assertEqual(sent["city"], "Moshi")
         self.assertEqual(post.call_args.kwargs["headers"]["X-Pitch-Key"], "k")
         resp = self.client.get(reverse("pitch-poster", args=[poster.pk]))
         self.assertEqual(resp.status_code, 200)
@@ -385,3 +387,68 @@ class CleanupMigrationTests(TestCase):
         self.assertFalse(dup.outreach.exists())
         self.assertEqual(sent_dup.status, Lead.Status.CONTACTED)     # already messaged: untouched
         self.assertEqual(client.status, Lead.Status.REJECTED)
+
+
+class PremiumMessageTests(TestCase):
+    """Dec 26 2026: one clear message shape, with the poster link when there is one."""
+
+    @override_settings(OUTREACH_SENDER_NAME="", STUDIO_PITCH_URL="", STUDIO_PITCH_KEY="")
+    def test_no_site_message_shape(self):
+        lead = Lead.objects.create(business_name="Liary's Bar And Guest House", city="Mbeya",
+                                   category="bar", industry="food", phone="0718078846",
+                                   status=Lead.Status.AUDITED, opportunity=80)
+        body = outreach.draft_body(lead)
+        self.assertTrue(body.startswith("Habari za kazi, Liary's Bar And Guest House!"))
+        self.assertIn("Mimi ni William kutoka JamiiTek", body)
+        self.assertIn('"guest house Mbeya"', body)   # the name says it takes guests
+        self.assertEqual(outreach.category_label(lead), "Nyumba ya wageni")
+        self.assertIn("• Kitufe cha WhatsApp na simu", body)
+        self.assertIn("jibu NDIYO", body)
+        self.assertIn("WhatsApp 0750 910 158", body)
+        self.assertTrue(body.endswith("jibu ACHA."))
+        self.assertNotIn("/pitch/", body)          # no poster yet: no link
+
+    def test_poster_link_goes_in_the_message(self):
+        lead = Lead.objects.create(business_name="Kili Cottages Moshi", city="Moshi",
+                                   category="hotel", industry="hotels", whatsapp="255766266644",
+                                   email="kili@example.com", status=Lead.Status.AUDITED,
+                                   opportunity=80)
+        poster = PitchPoster.objects.create(lead=lead, image=b"x")
+        made = outreach.make_drafts(lead)
+        self.assertEqual(len(made), 2)
+        wa = lead.outreach.get(channel="whatsapp")
+        self.assertIn(f"/pitch/{poster.pk}.jpg", wa.body)
+        self.assertIn("mnavyoweza kuonekana mtandaoni", wa.body)
+        self.assertEqual(wa.preview_url.split("/")[-1], f"{poster.pk}.jpg")
+        mail = lead.outreach.get(channel="email")
+        self.assertTrue(mail.body.startswith("Habari Kili Cottages Moshi,"))
+        self.assertEqual(mail.subject, "Kili Cottages Moshi: mfano wa bure wa tovuti yenu")
+
+    @override_settings(STUDIO_PITCH_URL="https://studio.example", STUDIO_PITCH_KEY="k")
+    @mock.patch("audits.studio.requests.post")
+    def test_hot_lead_gets_poster_before_draft(self, post):
+        post.return_value = SimpleNamespace(status_code=200, content=b"\xff\xd8jpeg",
+                                            headers={"Content-Type": "image/jpeg"})
+        lead = Lead.objects.create(business_name="Hoteli", city="Arusha", industry="hotels",
+                                   phone="0754123456", status=Lead.Status.AUDITED, opportunity=80)
+        lead_pipeline.draft(PipelineState.load())
+        wa = lead.outreach.get()
+        self.assertIn("/pitch/", wa.body)
+
+    def test_redo_migration_rebuilds_unsent_drafts_only(self):
+        import importlib
+        from django.apps import apps as global_apps
+        mod = importlib.import_module("audits.migrations.0006_redo_drafts_and_posters")
+        old = Lead.objects.create(business_name="Old", status=Lead.Status.DRAFTED, opportunity=80)
+        Outreach.objects.create(lead=old, channel="whatsapp", body="old text")
+        PitchPoster.objects.create(lead=old, image=b"x")
+        sent = Lead.objects.create(business_name="Sent", status=Lead.Status.CONTACTED, opportunity=80)
+        Outreach.objects.create(lead=sent, channel="whatsapp", body="t", status="sent")
+        PitchPoster.objects.create(lead=sent, image=b"x")
+        mod.redo(global_apps, None)
+        old.refresh_from_db()
+        self.assertEqual(old.status, Lead.Status.AUDITED)
+        self.assertFalse(old.outreach.exists())
+        self.assertFalse(PitchPoster.objects.filter(lead=old).exists())
+        self.assertTrue(PitchPoster.objects.filter(lead=sent).exists())
+        self.assertEqual(sent.outreach.count(), 1)
