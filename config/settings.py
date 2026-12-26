@@ -58,6 +58,7 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "audits.manage_sso.context",
     ]},
 }]
 
@@ -111,6 +112,13 @@ CORS_ALLOWED_ORIGINS = [
 # Shared secret for the read-only admin API used by JamiiTek Manage
 # (audits/admin_api.py). Empty = the endpoint answers 404.
 JAMIITEK_ADMIN_KEY = os.environ.get("JAMIITEK_ADMIN_KEY", "")
+
+# Kuingia admin kwa akaunti ya JamiiTek Manage (audits/manage_sso.py). Siri tofauti
+# na JAMIITEK_ADMIN_KEY; thamani ile ile iwe LEADSCOUT_SSO_SECRET kwenye Render ya
+# JamiiTek. Tupu = kitufe hakionekani na /sso/manage/ inajibu 404.
+MANAGE_SSO_SECRET = os.environ.get("MANAGE_SSO_SECRET", "")
+MANAGE_SSO_URL = os.environ.get("MANAGE_SSO_URL", "https://www.jamiitek.com/manage/sso/scan/")
+MANAGE_SSO_AUDIENCE = "scan"
 
 # --- Background lead pipeline (audits/lead_pipeline.py) ---------------------
 # Any request (the uptime monitor's ping is enough) may start a small step.
