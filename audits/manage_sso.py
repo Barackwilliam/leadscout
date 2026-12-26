@@ -10,6 +10,10 @@ Mtiririko:
    thamani ile ile iko Manage). Tunakagua sahihi, ``aud``, muda (dakika 2) na
    ``state`` ya session hii, kisha tunamwingiza kama admin.
 
+``/admin/login/`` inampeleka mtu moja kwa moja kwenye fomu ya Manage (mmiliki, Des 26
+2026: "Ndiyo, ruka ukurasa"). Fomu ya password ya hapa (akiba, Manage ikiwa haipatikani)
+iko kwenye ``/admin/login/?akiba=1``.
+
 Password za Manage hazifiki hapa kamwe. ``MANAGE_SSO_SECRET`` ikiwa tupu, kitufe
 hakionekani na njia zote mbili zinajibu 404.
 
@@ -189,3 +193,13 @@ def callback(request):
         return _fail("local_account", status=403)
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     return redirect(_safe_next(request, flow.get("next") or ""))
+
+
+def admin_login(request):
+    """``/admin/login/``: moja kwa moja kwenye fomu ya Manage; ``?akiba=1`` = fomu ya hapa."""
+    from django.contrib import admin
+
+    if (request.method == "GET" and enabled() and "akiba" not in request.GET
+            and not (request.user.is_authenticated and request.user.is_staff)):
+        return redirect(login_link(request))
+    return admin.site.login(request)
