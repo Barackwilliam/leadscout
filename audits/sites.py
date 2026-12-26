@@ -311,6 +311,15 @@ def _ai_ready() -> bool:
     return bool(os.environ.get("GROQ_API_KEY"))
 
 
+def needs_ai(lead: Lead, source: str) -> bool:
+    """Would make_site() call Groq for this lead?"""
+    if source not in ("auto", "ai") or not _ai_ready():
+        return False
+    if source == "auto" and ((lead.opportunity or 0) < AI_MIN_OPPORTUNITY or choose_template(lead)):
+        return False
+    return True
+
+
 def make_site(lead: Lead, *, source: str = "auto") -> LeadSite | None:
     """Make (or remake, same link) the lead's sample site.
 

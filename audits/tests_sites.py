@@ -183,3 +183,18 @@ class SiteTests(TestCase):
         with mock.patch("audits.engine.ai_notes._call", return_value=AI_PAGE):
             site = pipeline_actions.remake_site(self.lead.pk, "ai")
         self.assertEqual(site.source, LeadSite.Source.AI)
+
+
+@override_settings(PUBLIC_BASE_URL="https://scan.example")
+class AiBudgetTests(TestCase):
+    @mock.patch.dict("os.environ", {"GROQ_API_KEY": "k"})
+    def test_one_ai_page_per_step(self):
+        a = lead(business_name="A Lodge", phone="0718000001", status=Lead.Status.AUDITED)
+        b = lead(business_name="B Lodge", phone="0718000002", status=Lead.Status.AUDITED)
+        with mock.patch("audits.engine.ai_notes._call", return_value=AI_PAGE) as call:
+            lead_pipeline.draft(PipelineState.load())
+        self.assertEqual(LeadSite.objects.filter(source="ai").count(), 1)
+        self.assertEqual(Outreach.objects.values("lead").distinct().count(), 1)
+        with mock.patch("audits.engine.ai_notes._call", return_value=AI_PAGE):
+            lead_pipeline.draft(PipelineState.load())
+        self.assertEqual(LeadSite.objects.filter(source="ai").count(), 2)

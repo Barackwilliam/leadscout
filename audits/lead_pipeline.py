@@ -254,7 +254,12 @@ def draft(state: PipelineState) -> int:
              .exclude(pipeline_note=NO_CONTACT_NOTE)
              .order_by("-opportunity", "created_at")[:state.drafts_per_step])
     made = 0
+    ai_left = 1     # Groq's free tier takes about one full page a minute
     for lead in leads:
+        if _wants_ai_site(lead, state):
+            if ai_left == 0:
+                continue        # its turn comes next step, so it still gets an AI page
+            ai_left -= 1
         if lead.website and state.is_skipped(lead.website):
             lead.status = Lead.Status.REJECTED
             lead.pipeline_note = SKIPPED_NOTE
@@ -269,6 +274,14 @@ def draft(state: PipelineState) -> int:
             lead.pipeline_note = NO_CONTACT_NOTE
             lead.save(update_fields=["pipeline_note", "updated_at"])
     return made
+
+
+def _wants_ai_site(lead: Lead, state: PipelineState) -> bool:
+    from . import sites
+    from .models import LeadSite
+    if LeadSite.objects.filter(lead=lead).exists():
+        return False
+    return sites.needs_ai(lead, state.site_source)
 
 
 def _site_first(lead: Lead, state: PipelineState):
