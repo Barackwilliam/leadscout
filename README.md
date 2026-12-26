@@ -388,3 +388,24 @@ Environment:
 | `PUBLIC_BASE_URL` | `https://scan.jamiitek.co.tz` | used in poster links |
 
 Business listings (c) OpenStreetMap contributors, ODbL.
+
+## Sample websites for leads (`/mfano/<id>/`)
+
+Before a lead's message is drafted, the pipeline gives it a sample website and
+the message links to it (its WhatsApp preview shows the studio poster). How the
+site is made is set in the admin under *Pipeline settings → site source*:
+
+- **template**: upload a zip (index.html plus its css/js/images) in the admin
+  under *Website templates*, and say which business groups it suits. Put
+  placeholders where the business's details go: `{{jina}}`, `{{aina}}`,
+  `{{mji}}`, `{{simu}}`, `{{simu_link}}`, `{{whatsapp_link}}`, `{{barua_pepe}}`,
+  `{{ramani_link}}`, `{{ramani_embed}}`, `{{rangi}}`, `{{herufi}}`, `{{kitufe}}`,
+  `{{mwaka}}` (English aliases work too, see `audits/sites.py`). Wrap optional
+  parts in `<!--kama:barua_pepe-->...<!--/kama-->`. *Hakiki* opens the template
+  filled with a made-up business.
+- **ai**: Groq writes one full page per business from its name, kind, city and
+  contacts only; scripts, iframes and forms are stripped.
+- **builtin**: `audits/site_templates/msingi.html`, the fallback.
+
+Remaking a site (admin action, or the Manage buttons) keeps the same link.
+Pages are served with a sandbox CSP and `noindex`.

@@ -77,7 +77,8 @@ def _model_gone(resp) -> bool:
         or "does not exist" in text or "not available" in text)
 
 
-def _call(messages, *, model=None, api_key=None, temperature=0.4, max_tokens=400) -> Optional[str]:
+def _call(messages, *, model=None, api_key=None, temperature=0.4, max_tokens=400,
+          timeout=None) -> Optional[str]:
     key = api_key or os.environ.get("GROQ_API_KEY", "")
     if not key:
         logger.info("No GROQ_API_KEY set - skipping AI generation.")
@@ -93,7 +94,7 @@ def _call(messages, *, model=None, api_key=None, temperature=0.4, max_tokens=400
                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                          "User-Agent": "JamiiTek-LeadScout/1.0"},
                 json=_payload(chosen, messages, temperature, max_tokens),
-                timeout=TIMEOUT,
+                timeout=timeout or TIMEOUT,
             )
         except requests.RequestException as exc:
             logger.warning("Groq call failed: %s", exc.__class__.__name__)

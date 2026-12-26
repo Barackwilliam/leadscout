@@ -260,6 +260,7 @@ def draft(state: PipelineState) -> int:
             lead.pipeline_note = SKIPPED_NOTE
             lead.save(update_fields=["status", "pipeline_note", "updated_at"])
             continue
+        _site_first(lead, state)
         _poster_first(lead)
         new = outreach.make_drafts(lead)
         if new:
@@ -268,6 +269,21 @@ def draft(state: PipelineState) -> int:
             lead.pipeline_note = NO_CONTACT_NOTE
             lead.save(update_fields=["pipeline_note", "updated_at"])
     return made
+
+
+def _site_first(lead: Lead, state: PipelineState):
+    """Every lead with a way to reach it gets a sample website before its
+    draft, so the message can link to it. A failure never blocks the draft."""
+    from . import sites
+    from .models import LeadSite
+    if state.site_source == "off" or LeadSite.objects.filter(lead=lead).exists():
+        return
+    if not (lead.phone or lead.whatsapp or lead.email or lead.contacts.exists()):
+        return
+    try:
+        sites.make_site(lead, source=state.site_source)
+    except Exception:
+        logger.exception("Sample site before draft failed for %s", lead.pk)
 
 
 def _poster_first(lead: Lead):

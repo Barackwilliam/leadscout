@@ -207,12 +207,24 @@ def _poster_url(lead: Lead) -> str:
     return poster_url(lead)
 
 
+def _site_url(lead: Lead) -> str:
+    from .sites import site_url
+    return site_url(lead)
+
+
+def _site_line(site_url: str, *, has_site: bool) -> str:
+    what = "mfano wa tovuti mpya" if has_site else "mfano wa tovuti yenu"
+    return f"Tumewaandalia bure {what}, ifungueni hapa:\n{site_url}"
+
+
 def _assemble(lead: Lead, opening: str, benefits, has_site: bool, channel: str) -> str:
     name = lead.business_name or _domain(lead.website)
     parts = [f"Habari za kazi, {name}!" if channel == "whatsapp" else f"Habari {name},", opening]
-    poster = _poster_line(_poster_url(lead), has_site=has_site)
-    if poster:
-        parts.append(poster)
+    site = _site_url(lead)
+    sample = (_site_line(site, has_site=has_site) if site
+              else _poster_line(_poster_url(lead), has_site=has_site))
+    if sample:
+        parts.append(sample)
     intro = "Tovuti mpya ingekuwa:" if has_site else "Tovuti yenu ingekuwa na:"
     parts.append(f"{intro}\n{_bullets(benefits)}")
     parts.append(ASK_SW)
@@ -268,7 +280,7 @@ def make_drafts(lead: Lead) -> list:
         return []
     opening_fn, benefits, has_site = situation
     opening = opening_fn()          # one AI call per lead, shared by both channels
-    poster = _poster_url(lead)
+    poster = _site_url(lead) or _poster_url(lead)
 
     created = []
     if wa_number:

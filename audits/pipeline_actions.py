@@ -19,6 +19,8 @@ ACTIONS = {
     "skip": "Si mteja wetu",
     "opt_out": "Ameomba tusimtumie tena",
     "redraft": "Andika upya",
+    "site_template": "Tovuti ya mfano: template",
+    "site_ai": "Tovuti ya mfano: AI",
 }
 
 
@@ -45,6 +47,26 @@ def apply(lead: Lead, action: str, *, outreach_id=None) -> Lead:
             raise ActionError("this business asked not to be contacted")
         lead.outreach.filter(status=Outreach.Status.DRAFT).delete()
         if not lead.outreach.exists():
+            if lead.status == Lead.Status.DRAFTED:
+                lead.status = Lead.Status.AUDITED
+                lead.save(update_fields=["status", "updated_at"])
+            drafts.make_drafts(lead)
+        lead.refresh_from_db()
+        return lead
+
+    if action in ("site_template", "site_ai"):
+        if lead.opted_out:
+            raise ActionError("this business asked not to be contacted")
+        from . import sites
+        site = sites.make_site(lead, source="template" if action == "site_template" else "ai")
+        if action == "site_ai" and site.source != site.Source.AI:
+            raise ActionError("AI haikuweza kutengeneza ukurasa sasa hivi; jaribu tena baadaye")
+        if action == "site_template" and site.source != site.Source.TEMPLATE:
+            raise ActionError("hakuna template hai inayofaa kundi la biashara hii")
+        # Drafts not sent yet pick up the link.
+        if lead.outreach.filter(status=Outreach.Status.DRAFT).exists() and \
+                not lead.outreach.exclude(status=Outreach.Status.DRAFT).exists():
+            lead.outreach.filter(status=Outreach.Status.DRAFT).delete()
             if lead.status == Lead.Status.DRAFTED:
                 lead.status = Lead.Status.AUDITED
                 lead.save(update_fields=["status", "updated_at"])

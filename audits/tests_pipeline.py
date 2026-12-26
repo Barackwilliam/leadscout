@@ -431,9 +431,12 @@ class PremiumMessageTests(TestCase):
                                             headers={"Content-Type": "image/jpeg"})
         lead = Lead.objects.create(business_name="Hoteli", city="Arusha", industry="hotels",
                                    phone="0754123456", status=Lead.Status.AUDITED, opportunity=80)
-        lead_pipeline.draft(PipelineState.load())
+        with mock.patch.dict("os.environ", {"GROQ_API_KEY": ""}):
+            lead_pipeline.draft(PipelineState.load())
         wa = lead.outreach.get()
-        self.assertIn("/pitch/", wa.body)
+        self.assertTrue(PitchPoster.objects.filter(lead=lead).exists())
+        # The message links to the sample site; its preview card shows the poster.
+        self.assertIn("/mfano/", wa.body)
 
     def test_redo_migration_rebuilds_unsent_drafts_only(self):
         import importlib
