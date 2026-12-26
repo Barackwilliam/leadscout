@@ -103,7 +103,8 @@ def find_duplicate(name: str, city: str, exclude_pk=None):
     key = name_key(name)
     if not key:
         return None
-    qs = Lead.objects.filter(city__iexact=city, source=Lead.Source.OSM)
+    qs = Lead.objects.filter(city__iexact=city,
+                             source__in=[Lead.Source.OSM, Lead.Source.OVERTURE])
     if exclude_pk:
         qs = qs.exclude(pk=exclude_pk)
     for lead in qs.only("id", "business_name").iterator():
@@ -334,11 +335,13 @@ def run_step(*, force=False) -> str:
     if not claim(force=force):
         return ""
     summary, error = "", ""
-    counts = {"found": 0, "checked": 0, "drafts": 0, "posters": 0}
+    counts = {"found": 0, "overture": 0, "checked": 0, "drafts": 0, "posters": 0}
     try:
         state = PipelineState.load()
         _reset_day(state)
-        for name, stage in (("found", find), ("checked", check),
+        from . import overture_feed
+        for name, stage in (("overture", overture_feed.promote), ("found", find),
+                            ("checked", check),
                             ("drafts", draft), ("posters", poster)):
             try:
                 counts[name] = stage(state)
@@ -347,7 +350,8 @@ def run_step(*, force=False) -> str:
             except Exception as exc:
                 logger.exception("Pipeline stage %s failed", name)
                 error += f"{name}: {exc.__class__.__name__}: {str(exc)[:200]}. "
-        summary = (f"found {counts['found']}, checked {counts['checked']}, "
+        summary = (f"overture {counts['overture']}, found {counts['found']}, "
+                   f"checked {counts['checked']}, "
                    f"drafts {counts['drafts']}, posters {counts['posters']}")
         return summary
     finally:

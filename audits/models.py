@@ -26,6 +26,7 @@ class Lead(models.Model):
         MAPS = "maps", "Google Maps"
         DIRECTORY = "directory", "Directory import"
         OSM = "osm", "OpenStreetMap"
+        OVERTURE = "overture", "Overture Maps"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     business_name = models.CharField(max_length=255, blank=True)
@@ -359,6 +360,15 @@ class PipelineState(models.Model):
                   "as leads, never drafted.",
     )
     next_search_at = models.DateTimeField(null=True, blank=True)
+    # Overture Maps (audits/engine/overture.py): a monthly copy of Tanzanian
+    # businesses, fed into the board a few at a time.
+    overture_enabled = models.BooleanField(default=True)
+    overture_per_step = models.PositiveSmallIntegerField(
+        default=20, help_text="Overture businesses added to the board per step (within the daily limit).")
+    overture_release = models.CharField(max_length=40, blank=True, default="")
+    overture_imported_at = models.DateTimeField(null=True, blank=True)
+    overture_started_at = models.DateTimeField(null=True, blank=True)
+    overture_note = models.CharField(max_length=255, blank=True, default="")
     site_source = models.CharField(
         max_length=12, default="auto",
         choices=[("auto", "Template ikifaa, vinginevyo ya msingi (AI kwa kitufe tu)"),
@@ -486,3 +496,30 @@ class LeadSite(models.Model):
 
     def __str__(self):
         return f"Sample site for {self.lead}"
+
+
+class OvertureCandidate(models.Model):
+    """A Tanzanian business from Overture Maps, waiting to go on the board."""
+
+    overture_id = models.CharField(max_length=64, unique=True)
+    name = models.CharField(max_length=255)
+    group = models.CharField(max_length=20)
+    category = models.CharField(max_length=80, blank=True, default="")
+    phone = models.CharField(max_length=40, blank=True, default="")
+    website = models.URLField(max_length=500, blank=True, default="")
+    email = models.EmailField(blank=True, default="")
+    city = models.CharField(max_length=120, blank=True, default="")
+    address = models.CharField(max_length=255, blank=True, default="")
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    confidence = models.FloatField(default=0)
+    has_mobile = models.BooleanField(default=False)
+    release = models.CharField(max_length=40, blank=True, default="")
+    promoted = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["promoted", "has_mobile", "confidence"])]
+
+    def __str__(self):
+        return self.name

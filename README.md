@@ -420,3 +420,16 @@ takes up to 300 new leads a day with one search every 5 minutes (backing off
 30 minutes when refused). One full round is about 2,000 searches, roughly a
 week. `/api/admin/pipeline/` reports `search_done`/`search_total` and
 `osm_leads`, which Manage shows.
+
+## Overture Maps (second source)
+
+About once a month the pipeline copies Tanzanian businesses from the newest
+Overture Maps Places release (`audits/engine/overture.py`): it reads only the
+row groups inside Tanzania's box with HTTP range requests (a few MB of the
+12 GB release), keeps places whose address says TZ, drops chains, closed
+places and non-businesses, and stores them as `OvertureCandidate`. Each step
+then moves up to `overture_per_step` (default 20) onto the board, inside the
+same daily limit, mobile numbers without a website first. Measured on release
+2026-12-16.0: 18,647 usable places, 9,537 with a mobile number and no website,
+8,337 with a website. Licence CDLA Permissive 2.0, attribution "Overture Maps
+Foundation". Set `OVERTURE_AUTOIMPORT=false` to stop the monthly copy.

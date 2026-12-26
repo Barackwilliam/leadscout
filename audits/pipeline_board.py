@@ -6,7 +6,7 @@ from django.conf import settings
 from django.db.models import Prefetch, Q
 
 from . import outreach as drafts
-from .models import Lead, Outreach, PipelineState
+from .models import OvertureCandidate, Lead, Outreach, PipelineState
 from .pipeline_actions import ACTIONS
 
 # (key, Kiswahili label, statuses)
@@ -193,6 +193,11 @@ def overview(per_stage: int = 30) -> dict:
             "search_done": (state.cursor % total) if total else 0,
             "search_total": total,
             "osm_leads": Lead.objects.filter(source=Lead.Source.OSM).count(),
+            "overture_leads": Lead.objects.filter(source=Lead.Source.OVERTURE).count(),
+            "overture_waiting": OvertureCandidate.objects.filter(promoted=False).count(),
+            "overture_release": state.overture_release,
+            "overture_note": state.overture_note,
         },
-        "attribution": "Business listings (c) OpenStreetMap contributors, ODbL.",
+        "attribution": ("Business listings (c) OpenStreetMap contributors, ODbL; "
+                        "Overture Maps Foundation, CDLA Permissive 2.0."),
     }

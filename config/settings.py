@@ -123,6 +123,8 @@ PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://scan.jamiitek.co.tz
 # JamiiTek Studio makes the sample posters. Empty = no posters.
 STUDIO_PITCH_URL = os.environ.get("STUDIO_PITCH_URL", "")
 STUDIO_PITCH_KEY = os.environ.get("STUDIO_PITCH_KEY", "")
+# Monthly copy of Tanzanian businesses from Overture Maps (audits/overture_feed.py).
+OVERTURE_AUTOIMPORT = PIPELINE_AUTORUN and os.environ.get("OVERTURE_AUTOIMPORT", "true").lower() == "true"
 
 # --- Engine configuration --------------------------------------------------
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
