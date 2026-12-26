@@ -359,7 +359,7 @@ class PipelineState(models.Model):
     next_search_at = models.DateTimeField(null=True, blank=True)
     site_source = models.CharField(
         max_length=12, default="auto",
-        choices=[("auto", "Template ikifaa, vinginevyo AI, vinginevyo ya msingi"),
+        choices=[("auto", "Template ikifaa, vinginevyo ya msingi (AI kwa kitufe tu)"),
                  ("template", "Template tu (au ya msingi)"),
                  ("ai", "AI (au ya msingi)"),
                  ("off", "Usitengeneze tovuti za mfano")],

@@ -5,9 +5,11 @@ Three ways a lead's sample site is made:
     images). Its placeholders are filled with the business's own details when
     the page is opened.
   - ai: Groq writes one complete page for this business, from its name, kind,
-    city and contacts only. Links use placeholders, so numbers are always exact.
-  - builtin: audits/site_templates/msingi.html, used when there is no matching
-    template and AI is off or fails. Every lead with a contact gets a site.
+    city and contacts only, when someone presses "Tovuti ya mfano: AI" (or the
+    pipeline is set to ai). Links use placeholders, so numbers are always exact.
+  - builtin: audits/site_templates/msingi.html, the default when no template
+    suits (William, Dec 26: "Msingi kwanza, AI kwa kitufe"). It matches the
+    studio poster. Every lead with a contact gets a site.
 
 Placeholders (Kiswahili, English alias in brackets):
   {{jina}} (business_name)   {{aina}} (category)       {{mji}} (city)
@@ -53,7 +55,6 @@ MAX_ZIP_BYTES = 15 * 1024 * 1024
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_TOTAL_BYTES = 30 * 1024 * 1024
 MAX_FILES = 400
-AI_MIN_OPPORTUNITY = 70
 TEXT_TYPES = (".html", ".htm")
 
 ALIASES = {
@@ -254,6 +255,9 @@ Design: mobile-first, polished, like a top agency's work. Sticky header with a l
 Content rules (strict):
 - Use ONLY the facts given. Never invent prices, ratings, reviews, testimonials, awards, years in business, opening hours, staff, room counts, menu items, certificates or numbers of customers.
 - Describe what a customer can do on the site (contact, find the place, ask about services) in neutral words. No superlatives about the business ("bora zaidi", "namba moja").
+- Do not mention prices (bei), photos, galleries, room or product pages, menus, booking systems or anything else the page does not actually have.
+- Every main call-to-action button, including the one that shows {{kitufe}}, links to {{whatsapp_link}}. Only a button that says Ramani, Njia or Mahali links to {{ramani_link}}. A call button links to {{simu_link}}.
+- Icons: simple, clean inline SVG paths (24x24 viewBox, fill="currentColor"), recognisable: phone, chat bubble, map pin, star, calendar.
 - Use these exact placeholders and no other way of writing these values: {{jina}} name, {{aina}} kind, {{mji_au_tz}} city, {{simu}} phone shown, {{simu_link}} phone href, {{whatsapp_link}} WhatsApp href, {{ramani_link}} map href, {{kitufe}} main button text, {{rangi}} brand colour (CSS), {{mwaka}} year, {{herufi}} initials. Only if an email is given, show {{barua_pepe}} with href mailto:{{barua_pepe}}.
 - Put a thin top ribbon: "Mfano wa tovuti ulioandaliwa bure na JamiiTek kwa {{jina}}" and in the footer "Tovuti hii ni mfano ulioandaliwa na JamiiTek · jamiitek.com".
 - All visible text in natural, simple Kiswahili."""
@@ -312,19 +316,15 @@ def _ai_ready() -> bool:
 
 
 def needs_ai(lead: Lead, source: str) -> bool:
-    """Would make_site() call Groq for this lead?"""
-    if source not in ("auto", "ai") or not _ai_ready():
-        return False
-    if source == "auto" and ((lead.opportunity or 0) < AI_MIN_OPPORTUNITY or choose_template(lead)):
-        return False
-    return True
+    """Would make_site() call Groq for this lead? Only when AI was asked for."""
+    return source == "ai" and _ai_ready()
 
 
 def make_site(lead: Lead, *, source: str = "auto") -> LeadSite | None:
     """Make (or remake, same link) the lead's sample site.
 
-    source: auto (template if one suits, else AI for hot leads, else builtin),
-    template, ai, builtin, or off. Returns the LeadSite, or None when off.
+    source: auto or template (a template that suits, else builtin), ai (AI,
+    else builtin), builtin, or off. Returns the LeadSite, or None when off.
     """
     if source == "off":
         return None
@@ -333,9 +333,7 @@ def make_site(lead: Lead, *, source: str = "auto") -> LeadSite | None:
         template = choose_template(lead)
         if template:
             kind = LeadSite.Source.TEMPLATE
-    want_ai = (source == "ai" or (source == "auto" and not template
-                                  and (lead.opportunity or 0) >= AI_MIN_OPPORTUNITY))
-    if not template and want_ai and _ai_ready():
+    if source == "ai" and _ai_ready():
         html_text = ai_html(lead)
         if html_text:
             kind = LeadSite.Source.AI

@@ -403,9 +403,11 @@ site is made is set in the admin under *Pipeline settings → site source*:
   `{{mwaka}}` (English aliases work too, see `audits/sites.py`). Wrap optional
   parts in `<!--kama:barua_pepe-->...<!--/kama-->`. *Hakiki* opens the template
   filled with a made-up business.
-- **ai**: Groq writes one full page per business from its name, kind, city and
+- **builtin**: `audits/site_templates/msingi.html`, the default when no
+  template suits (it matches the studio poster).
+- **ai**: only when someone presses "Tovuti ya mfano: AI" (or the setting is
+  `ai`). Groq writes one full page from the business's name, kind, city and
   contacts only; scripts, iframes and forms are stripped.
-- **builtin**: `audits/site_templates/msingi.html`, the fallback.
 
 Remaking a site (admin action, or the Manage buttons) keeps the same link.
 Pages are served with a sandbox CSP and `noindex`.
