@@ -1,0 +1,298 @@
+"""
+The background lead pipeline: find -> check -> draft -> (person sends).
+
+Render's free plan has no background worker and no cron, so the pipeline runs
+in small steps inside the web service itself. Any request can start a step -
+the uptime monitor's ping every five minutes is enough - and a database lock
+makes sure only one step runs at a time, even with several processes.
+
+One step does a little of each stage, so a sleeping service that wakes for a
+single ping still moves every lead forward:
+
+  1. FIND    one small OpenStreetMap search (one kind of business, one part of
+             one city), up to the daily limit. Businesses with no website at
+             all go straight to "report ready".
+  2. CHECK   audit a few sites. Healthy sites are set aside - not a lead.
+  3. DRAFT   write WhatsApp / email drafts for the best leads that have a way
+             to reach them. Nothing is sent; a person presses the button.
+  4. POSTER  ask JamiiTek Studio for one sample poster for a hot lead.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import close_old_connections, connection
+from django.db.models import Q
+from django.utils import timezone
+
+from . import outreach
+from .engine import discovery, pipeline as engine
+from .engine.fetcher import FetchError, fetch
+from .engine.preview import extract_brand
+from .models import Audit, Lead, PipelineState
+
+logger = logging.getLogger(__name__)
+
+LOCK_FOR = timedelta(minutes=10)
+# Below this the site is fine and the business is not worth a cold message.
+MIN_OPPORTUNITY = 45
+POSTER_MIN_OPPORTUNITY = 70
+NO_CONTACT_NOTE = "Hakuna njia ya kuwasiliana"
+
+
+# ---------------------------------------------------------------------------
+# Locking
+
+def claim(*, force=False) -> bool:
+    """Take the step lock if it's free and a step is due. True if we got it."""
+    now = timezone.now()
+    state = PipelineState.load()
+    if not state.enabled and not force:
+        return False
+    due_before = now - timedelta(minutes=max(1, state.step_every_minutes))
+    qs = PipelineState.objects.filter(pk=state.pk).filter(
+        Q(locked_until__isnull=True) | Q(locked_until__lt=now))
+    if not force:
+        qs = qs.filter(Q(last_step_at__isnull=True) | Q(last_step_at__lte=due_before))
+    return qs.update(locked_until=now + LOCK_FOR) == 1
+
+
+def release(summary: str, error: str = ""):
+    PipelineState.objects.filter(pk=1).update(
+        locked_until=None, last_step_at=timezone.now(),
+        last_step_summary=summary[:255], last_error=error[:2000])
+
+
+# ---------------------------------------------------------------------------
+# Stages
+
+def _reset_day(state: PipelineState):
+    today = timezone.localdate()
+    if state.day != today:
+        state.day = today
+        state.discovered_today = 0
+        state.save(update_fields=["day", "discovered_today"])
+
+
+def _no_site_opportunity(place) -> int:
+    if discovery.tz_mobile(place.whatsapp) or discovery.tz_mobile(place.phone):
+        return 80
+    if place.email:
+        return 65
+    return 40
+
+
+def find(state: PipelineState) -> int:
+    """One OpenStreetMap search. Returns how many new leads were stored."""
+    room = state.discover_per_day - state.discovered_today
+    if room <= 0:
+        return 0
+    waiting = Lead.objects.filter(status=Lead.Status.DISCOVERED).exclude(website="").count()
+    if waiting >= 15:
+        return 0            # let the checks catch up first
+
+    steps = discovery.plan(state.city_list(), state.group_list())
+    if not steps:
+        return 0
+    city, group, box = steps[state.cursor % len(steps)]
+    state.cursor = (state.cursor + 1) % len(steps)
+    state.save(update_fields=["cursor"])
+
+    places = discovery.search(city, group, box)
+    added = 0
+    for place in places:
+        if added >= room:
+            break
+        if not place.contactable:
+            continue
+        if Lead.objects.filter(osm_ref=place.osm_ref).exists():
+            continue
+        if place.website and Lead.objects.filter(website=place.website).exists():
+            continue
+        lead = Lead(
+            business_name=place.name, website=place.website, industry=place.group,
+            category=place.category, city=place.city, country="Tanzania",
+            osm_ref=place.osm_ref, phone=place.phone,
+            whatsapp=discovery.tz_mobile(place.whatsapp), email=place.email,
+            address=place.address, latitude=place.lat, longitude=place.lon,
+            source=Lead.Source.OSM,
+        )
+        if not place.website:
+            lead.status = Lead.Status.AUDITED
+            lead.opportunity = _no_site_opportunity(place)
+            lead.pipeline_note = "Haina tovuti"
+        lead.save()
+        added += 1
+
+    if added:
+        state.discovered_today += added
+        state.save(update_fields=["discovered_today"])
+    return added
+
+
+def _fill_contacts_from_site(lead: Lead):
+    """If the listing had no phone or email, read them off the site itself."""
+    if lead.phone or lead.whatsapp or lead.email:
+        return
+    try:
+        brand = extract_brand(fetch(lead.website), known_name=lead.business_name)
+    except FetchError:
+        return
+    except Exception:
+        logger.exception("Contact read failed for %s", lead.website)
+        return
+    lead.phone = (brand.phone or "")[:40]
+    lead.whatsapp = discovery.tz_mobile(brand.whatsapp)
+    lead.email = (brand.email or "")[:254] if "@" in (brand.email or "") else ""
+
+
+def check(state: PipelineState) -> int:
+    """Audit a few waiting sites. Returns how many were checked."""
+    leads = list(Lead.objects.filter(status=Lead.Status.DISCOVERED, audits__isnull=True)
+                 .exclude(website="").order_by("created_at")[:state.audits_per_step])
+    for lead in leads:
+        report = engine.run(
+            lead.website, depth=engine.STANDARD, business_name=lead.business_name,
+            psi_key=getattr(settings, "PAGESPEED_API_KEY", ""),
+        )
+        audit = Audit.from_report(report, lead=lead)
+        audit.save()
+        if report.ok and report.scorecard:
+            lead.latest_score = report.scorecard.overall
+            lead.opportunity = report.scorecard.opportunity
+            if lead.opportunity < MIN_OPPORTUNITY:
+                lead.status = Lead.Status.REJECTED
+                lead.pipeline_note = "Tovuti iko vizuri"
+            else:
+                lead.status = Lead.Status.AUDITED
+                lead.pipeline_note = ""
+                _fill_contacts_from_site(lead)
+        else:
+            # A site that doesn't open at all is costing them every visitor.
+            lead.status = Lead.Status.AUDITED
+            lead.opportunity = 75
+            lead.pipeline_note = f"Tovuti haifunguki ({(report.error or '')[:80]})"
+        lead.save()
+    return len(leads)
+
+
+def draft(state: PipelineState) -> int:
+    """Write drafts for the best leads ready for one. Returns drafts made."""
+    leads = (Lead.objects
+             .filter(status__in=[Lead.Status.AUDITED, Lead.Status.PREVIEW_READY],
+                     opted_out=False, opportunity__gte=MIN_OPPORTUNITY, outreach__isnull=True)
+             .exclude(pipeline_note=NO_CONTACT_NOTE)
+             .order_by("-opportunity", "created_at")[:state.drafts_per_step])
+    made = 0
+    for lead in leads:
+        new = outreach.make_drafts(lead)
+        if new:
+            made += len(new)
+        else:
+            lead.pipeline_note = NO_CONTACT_NOTE
+            lead.save(update_fields=["pipeline_note", "updated_at"])
+    return made
+
+
+def poster(state: PipelineState) -> int:
+    from . import studio
+    if not studio.configured():
+        return 0
+    lead = (Lead.objects
+            .filter(status=Lead.Status.DRAFTED, opportunity__gte=POSTER_MIN_OPPORTUNITY,
+                    poster__isnull=True, opted_out=False)
+            .order_by("-opportunity").first())
+    if not lead:
+        return 0
+    return 1 if studio.make_poster(lead) else 0
+
+
+# ---------------------------------------------------------------------------
+
+def run_step(*, force=False) -> str:
+    """Run one step if it's due. Returns a short summary ('' if skipped)."""
+    if not claim(force=force):
+        return ""
+    summary, error = "", ""
+    counts = {"found": 0, "checked": 0, "drafts": 0, "posters": 0}
+    try:
+        state = PipelineState.load()
+        _reset_day(state)
+        for name, stage in (("found", find), ("checked", check),
+                            ("drafts", draft), ("posters", poster)):
+            try:
+                counts[name] = stage(state)
+            except discovery.DiscoveryError as exc:
+                error += f"{name}: map search failed ({exc}). "
+            except Exception as exc:
+                logger.exception("Pipeline stage %s failed", name)
+                error += f"{name}: {exc.__class__.__name__}: {str(exc)[:200]}. "
+        summary = (f"found {counts['found']}, checked {counts['checked']}, "
+                   f"drafts {counts['drafts']}, posters {counts['posters']}")
+        return summary
+    finally:
+        release(summary or "failed", error)
+
+
+# ---------------------------------------------------------------------------
+# Starting steps from ordinary requests
+
+_next_look = 0.0
+_look_lock = threading.Lock()
+
+
+def _background_step():
+    try:
+        close_old_connections()
+        run_step()
+    except Exception:
+        logger.exception("Background pipeline step crashed")
+    finally:
+        connection.close()
+
+
+def kick():
+    """Start a step in a background thread, at most one look per minute per
+    process. Cheap enough to call on every request."""
+    global _next_look
+    if not getattr(settings, "PIPELINE_AUTORUN", False):
+        return
+    now = time.monotonic()
+    with _look_lock:
+        if now < _next_look:
+            return
+        _next_look = now + 60
+    threading.Thread(target=_background_step, name="lead-pipeline", daemon=True).start()
+
+
+def start_now():
+    """Run a step right away in the background, ignoring the timer (Manage's
+    'run now' button). Still respects the lock."""
+    def go():
+        try:
+            close_old_connections()
+            run_step(force=True)
+        finally:
+            connection.close()
+    threading.Thread(target=go, name="lead-pipeline-now", daemon=True).start()
+
+
+class PipelineKickMiddleware:
+    """Lets any request wake the pipeline. Runs after the response is built so
+    the visitor never waits for it."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        try:
+            kick()
+        except Exception:
+            logger.exception("Could not start pipeline step")
+        return response

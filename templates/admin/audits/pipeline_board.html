@@ -1,0 +1,81 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  .lp-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .lp-state{color:var(--body-quiet-color);font-size:13px}
+  .lp-stages{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+  .lp-stages a{display:block;padding:6px 12px;border:1px solid var(--hairline-color);border-radius:16px;text-decoration:none}
+  .lp-stage{margin-bottom:28px}
+  .lp-stage h2{font-size:16px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--hairline-color)}
+  .lp-lead{border:1px solid var(--hairline-color);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:var(--body-bg)}
+  .lp-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
+  .lp-name{font-weight:600;font-size:15px}
+  .lp-meta{color:var(--body-quiet-color);font-size:13px}
+  .lp-badge{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--darkened-bg);font-size:12px}
+  .lp-msg{margin-top:10px;padding:10px;border-left:3px solid var(--primary);background:var(--darkened-bg);border-radius:4px}
+  .lp-msg pre{white-space:pre-wrap;font-family:inherit;font-size:13px;margin:6px 0}
+  .lp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .lp-row form{display:inline}
+  .lp-btn{display:inline-block;padding:6px 12px;border-radius:6px;background:var(--button-bg);color:var(--button-fg)!important;border:0;cursor:pointer;font-size:13px;text-decoration:none}
+  .lp-btn.alt{background:var(--darkened-bg);color:var(--body-fg)!important;border:1px solid var(--hairline-color)}
+</style>{% endblock %}
+{% block content %}
+<div class="lp-head">
+  <div class="lp-state">
+    Mfumo: <strong>{% if board.pipeline.enabled %}unafanya kazi{% else %}umesimamishwa{% endif %}</strong>
+    &middot; Leo zimepatikana {{ board.pipeline.discovered_today }} kati ya {{ board.pipeline.discover_per_day }}
+    {% if board.pipeline.last_step_at %}&middot; Hatua ya mwisho: {{ board.pipeline.last_step_summary }}{% endif %}
+    {% if board.pipeline.last_error %}<br><span style="color:var(--error-fg)">Hitilafu ya mwisho: {{ board.pipeline.last_error }}</span>{% endif %}
+  </div>
+  <div class="lp-row">
+    <form method="post" action="{% url 'admin:audits_lead_run' %}">{% csrf_token %}
+      <button class="lp-btn" type="submit">Endesha hatua sasa</button></form>
+    <a class="lp-btn alt" href="{% url 'admin:audits_pipelinestate_changelist' %}">Mipangilio</a>
+  </div>
+</div>
+<ul class="lp-stages">
+  {% for s in board.stages %}<li><a href="#stage-{{ s.key }}">{{ s.label }} ({{ s.count }})</a></li>{% endfor %}
+</ul>
+{% for s in board.stages %}
+<section class="lp-stage" id="stage-{{ s.key }}">
+  <h2>{{ s.label }} <span class="lp-badge">{{ s.count }}</span></h2>
+  {% for l in s.leads %}
+  <div class="lp-lead" id="lead-{{ l.id }}">
+    <div class="lp-top">
+      <span class="lp-name"><a href="{% url 'admin:audits_lead_change' l.id %}">{{ l.business_name|default:l.website }}</a></span>
+      <span class="lp-meta">{{ l.city }}{% if l.category %} &middot; {{ l.category }}{% endif %}</span>
+      {% if l.has_website %}<a class="lp-meta" href="{{ l.website }}" target="_blank" rel="noopener">{{ l.website }}</a>{% else %}<span class="lp-badge">Haina tovuti</span>{% endif %}
+      {% if l.score is not None %}<span class="lp-badge">Alama {{ l.score }}/100</span>{% endif %}
+      {% if l.opportunity is not None %}<span class="lp-badge">Fursa {{ l.opportunity }}</span>{% endif %}
+      {% if l.note %}<span class="lp-meta">{{ l.note }}</span>{% endif %}
+      {% if l.poster_url %}<a class="lp-meta" href="{{ l.poster_url }}" target="_blank">Posta ya mfano</a>{% endif %}
+    </div>
+    {% for m in l.messages %}
+    <div class="lp-msg">
+      <strong>{% if m.channel == "whatsapp" %}WhatsApp{% else %}Email{% endif %}</strong>
+      <span class="lp-meta">kwenda {{ m.to }} &middot; {{ m.status }}</span>
+      {% if m.subject %}<div class="lp-meta">Kichwa: {{ m.subject }}</div>{% endif %}
+      <pre>{{ m.body }}</pre>
+      {% if m.status == "draft" %}
+      <div class="lp-row">
+        <a class="lp-btn" href="{{ m.send_link }}" target="_blank" rel="noopener">Fungua {% if m.channel == "whatsapp" %}WhatsApp{% else %}email{% endif %} na utume</a>
+        <form method="post" action="{% url 'admin:audits_lead_act' l.id %}">{% csrf_token %}
+          <input type="hidden" name="action" value="sent"><input type="hidden" name="outreach_id" value="{{ m.id }}">
+          <button class="lp-btn alt" type="submit">Nimetuma</button></form>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <div class="lp-row">
+      {% for key, label in actions_sw.items %}{% if key != "sent" %}
+      <form method="post" action="{% url 'admin:audits_lead_act' l.id %}">{% csrf_token %}
+        <input type="hidden" name="action" value="{{ key }}">
+        <button class="lp-btn alt" type="submit">{{ label }}</button></form>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+  {% empty %}<p class="lp-meta">Hakuna kwa sasa.</p>{% endfor %}
+</section>
+{% endfor %}
+<p class="lp-meta">{{ board.attribution }}</p>
+{% endblock %}
