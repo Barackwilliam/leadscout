@@ -402,7 +402,7 @@ h1 span{color:var(--acc)}
       });
   }
 
-  var timers = [];
+  var timers = [], fxStart = 0, FX_MIN_MS = 5000;
   var LOG = [
     ["Resolving DNS", "done"], ["Connecting to the site", "done"], ["Checking SSL certificate", "done"],
     ["Downloading the page", "done"], ["Measuring time to first byte", "done"], ["Counting page weight", "done"],
@@ -423,14 +423,14 @@ h1 span{color:var(--acc)}
     if (!on) return;
     $("fxhost").textContent = (host || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
     log.textContent = ""; bar.style.width = "0%"; pct.textContent = "0%";
-    var p = 0, step = 0, li = 0, hi = 0;
+    var p = 0, step = 0, li = 0, hi = 0; fxStart = Date.now();
     rows[0].className = "on";
     timers.push(setInterval(function () {
-      p += (96 - p) * 0.014; bar.style.width = p.toFixed(1) + "%"; pct.textContent = Math.floor(p) + "%";
+      p += (96 - p) * 0.03; bar.style.width = p.toFixed(1) + "%"; pct.textContent = Math.floor(p) + "%";
     }, 120));
     timers.push(setInterval(function () {
       if (step < rows.length - 1) { rows[step].className = "done"; step++; rows[step].className = "on"; }
-    }, 3200));
+    }, 1200));
     timers.push(setInterval(function () {
       if (hi < hits.length) hits[hi++].classList.add("show");
     }, 900));
@@ -439,9 +439,12 @@ h1 span{color:var(--acc)}
       var row = el("span"); row.appendChild(el("em", null, "› "));
       row.appendChild(document.createTextNode(LOG[li][0] + " … ")); row.appendChild(el("b", null, LOG[li][1]));
       log.appendChild(row); while (log.children.length > 5) log.removeChild(log.firstChild); li++;
-    }, 950));
+    }, 600));
   }
   function finishFx(done) {
+    // Keep the scanning animation on screen for at least FX_MIN_MS (owner's choice: 5 s).
+    var wait = FX_MIN_MS - (Date.now() - fxStart);
+    if (wait > 0) { timers.push(setTimeout(function () { finishFx(done); }, wait)); return; }
     clearFx();
     var rows = $("fxsteps").children;
     for (var k = 0; k < rows.length; k++) rows[k].className = "done";
