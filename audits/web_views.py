@@ -35,7 +35,7 @@ from django.utils import timezone
 from django.views.decorators.cache import cache_control
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.gzip import gzip_page
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from .engine import ai_notes
 from .engine.heuristics import Finding
@@ -206,7 +206,7 @@ def save_contact(audit: Audit, *, name: str, email: str, whatsapp: str):
 # Views
 # ---------------------------------------------------------------------------
 
-@require_GET
+@require_safe   # GET and HEAD: uptime monitors check with HEAD
 @gzip_page   # safe here: the page holds no secret or token
 @cache_control(public=True, max_age=300)
 def home(request):
