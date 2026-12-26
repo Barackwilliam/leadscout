@@ -39,13 +39,16 @@ body{background:#fff}
 .hdr .hdr__studio:hover{color:#fff;background:#6D28D9}
 
 /* ---------- hero ---------- */
-.hero{padding:112px 0 40px;background:
+.hero{padding:clamp(96px,14vw,150px) 0 clamp(28px,5vw,56px);background:
   radial-gradient(640px 320px at 85% 0%,rgba(249,115,22,.10),transparent 70%),#fff}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero-col{max-width:640px;margin:0 auto;text-align:center}
+.hero-col .scanbox,.hero-col .err,.hero-col .progress{margin-left:auto;margin-right:auto}
+.hero-col .lede{margin-left:auto;margin-right:auto}
+.hero-col .note{justify-content:center}
 .kicker{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#9A3412;
   background:var(--acc-soft);border:1px solid var(--acc-line);padding:5px 11px;border-radius:999px}
 .kicker i{width:7px;height:7px;border-radius:50%;background:var(--acc-2)}
-h1{font-family:var(--head);font-size:clamp(2.2rem,5.6vw,3.5rem);line-height:1.05;letter-spacing:-.04em;
+h1{font-family:var(--head);font-size:clamp(2rem,7vw,4rem);line-height:1.05;letter-spacing:-.04em;
   font-weight:800;margin-top:16px;color:var(--ink)}
 h1 span{color:var(--acc)}
 .lede{margin-top:14px;color:var(--muted);font-size:1.1rem;max-width:34ch}
@@ -62,25 +65,10 @@ h1 span{color:var(--acc)}
 .err{margin-top:14px;max-width:560px;background:#FFF1F0;color:#9F1D12;border:1px solid #FACBC6;
   border-radius:12px;padding:12px 14px;font-size:.94rem}
 
-/* example result shown before a scan */
-.demo{background:#fff;border:1px solid #E6E9EF;border-radius:20px;padding:22px;
-  box-shadow:0 30px 60px -36px rgba(15,23,42,.35)}
-.demo-top{display:flex;align-items:center;gap:16px}
-.mini-ring{position:relative;width:76px;height:76px;flex:none}
-.mini-ring svg{transform:rotate(-90deg)}
-.mini-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--head);font-size:1.45rem;letter-spacing:-.03em}
-.demo .tag{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#98A2B3}
-.demo .dom{font-weight:650;margin-top:2px}
-.demo .cnt{font-size:.85rem;color:var(--muted)}
-.demo ul{list-style:none;margin-top:16px;display:grid;gap:8px}
-.demo li{display:flex;align-items:center;gap:10px;font-size:.92rem;padding:10px 12px;border-radius:12px;background:#F8F9FB}
-.demo li i{width:8px;height:8px;border-radius:50%;flex:none}
-.demo .lk{background:none;border:1px dashed #E1E5EC;color:var(--muted);font-size:.86rem}
-.demo .lk svg{color:var(--acc);flex:none}
 .hdr .hdr__portal{white-space:nowrap}
 
 /* three short steps */
-.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:44px}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;max-width:860px;margin:clamp(28px,6vw,56px) auto 0}
 .steps3 div{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #EDEFF3;border-radius:14px;font-size:.93rem;color:var(--ink-2,#344054)}
 .steps3 b{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--acc-soft);
   color:var(--acc);font-family:var(--head);font-size:.9rem}
@@ -134,23 +122,32 @@ h1 span{color:var(--acc)}
 .issue .fix{margin-top:8px;font-size:.88rem;color:#7C2D12;background:var(--acc-soft);border-radius:9px;padding:8px 10px}
 .issue .fix b{font-weight:700}
 
-.locked{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
-.ghosts{padding:14px;display:grid;gap:10px;filter:blur(5px);opacity:.55;user-select:none;pointer-events:none}
-.ghosts div{height:54px;border-radius:12px;background:linear-gradient(90deg,#E8EDF5,#F3F6FA)}
+.locked{position:relative;margin-top:-56px;padding-top:56px;min-height:440px}
+.ghosts{display:grid;gap:10px;user-select:none;pointer-events:none}
+.ghost{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px;border-radius:14px;background:#F8FAFC;border:1px solid var(--line)}
+.ghost s{display:block;width:62px;height:20px;border-radius:7px;background:#FDBA8C}
+.ghost u{display:block;height:12px;border-radius:6px;background:#C3CAD5;margin-top:4px}
+.ghost u+u{width:70%;background:#D9DEE6;margin-top:10px}
 .gate{position:absolute;inset:0;display:grid;place-items:center;padding:18px;
-  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.96) 35%)}
-.gate-in{width:100%;max-width:460px;text-align:center}
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,247,240,.25) 25%,rgba(255,255,255,.4) 100%);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 70px);mask-image:linear-gradient(180deg,transparent 0,#000 70px)}
+.gate-in{width:100%;max-width:440px;text-align:center;padding:22px;border-radius:20px;
+  background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 24px 60px -28px rgba(15,23,42,.45),inset 0 1px 0 rgba(255,255,255,.9)}
 .lock{width:44px;height:44px;margin:0 auto;border-radius:12px;display:grid;place-items:center;
   background:var(--acc-soft);color:var(--acc)}
-.gate h3{font-family:var(--head);margin-top:10px;font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
+.gate h3{font-family:var(--head);margin-top:10px;font-size:1.15rem;font-weight:800;letter-spacing:-.02em}
 .gate p{color:var(--muted);font-size:.9rem;margin-top:4px}
 .form{display:grid;gap:9px;margin-top:14px;text-align:left}
 .form input{width:100%;font:inherit;font-size:.98rem;padding:12px 13px;border-radius:11px;
-  border:1px solid #D5DCE7;background:#fff;color:var(--ink)}
+  border:1px solid #D5DCE7;background:rgba(255,255,255,.9);color:var(--ink)}
 .form input:focus{outline:0;border-color:var(--acc-2);box-shadow:0 0 0 4px rgba(249,115,22,.16)}
-.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.form .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:9px}
 .form small{color:var(--muted);font-size:.78rem;text-align:center}
 .form .bad{color:var(--bad);font-size:.85rem;text-align:center}
+.issues.fade>.issue:last-child{-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 100%);mask-image:linear-gradient(180deg,#000 30%,transparent 100%)}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 
 .aisum{margin-top:12px;padding:16px;border-radius:14px;background:#FFFAF6;
@@ -170,10 +167,7 @@ h1 span{color:var(--acc)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-@media (max-width:900px){
-  .hero-grid{grid-template-columns:1fr;gap:28px}
-  .steps3{grid-template-columns:1fr;margin-top:28px}
-}
+
 @media (max-width:620px){
   .hero{padding-top:100px}
   .scanbox{flex-direction:column}
@@ -183,9 +177,9 @@ h1 span{color:var(--acc)}
   .verdict{margin-left:auto;margin-right:auto}
   .bar{grid-template-columns:6.6rem 1fr 2.2rem;font-size:.85rem}
   .section,.cta{padding:20px}
-  .form .row2{grid-template-columns:1fr}
-  .gate{position:relative;background:#fff}
-  .ghosts{display:none}
+  .locked{min-height:520px}
+  .gate{padding:10px}
+  .gate-in{padding:18px}
 }
 @media print{
   .hdr,.side,.scrim,.hero,.slim,.gate,.cta .acts,.no-print{display:none!important}
@@ -200,9 +194,9 @@ h1 span{color:var(--acc)}
 
 <section class="hero">
   <div class="wrap">
-    <div class="hero-grid">
+    <div class="hero-col">
       <div>
-        <span class="kicker"><i></i>Free · No sign-up</span>
+        <span class="kicker"><i></i>Free · Results in seconds</span>
         <h1>Free website <span>check&#8209;up</span></h1>
         <p class="lede">Your score out of 100 in about 30 seconds.</p>
 
@@ -224,31 +218,12 @@ h1 span{color:var(--acc)}
         <p class="note" id="chips"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>We only read your public page. Nothing on your site changes.</p>
       </div>
 
-      <div class="demo" id="demo" aria-label="Example result">
-        <div class="demo-top">
-          <div class="mini-ring" aria-hidden="true">
-            <svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="31" fill="none" stroke="#F1F3F6" stroke-width="8"/><circle cx="38" cy="38" r="31" fill="none" stroke="#F97316" stroke-width="8" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="54.5"/></svg>
-            <b>72</b>
-          </div>
-          <div>
-            <div class="tag">Example result</div>
-            <div class="dom">yourbusiness.co.tz</div>
-            <div class="cnt">7 problems found</div>
-          </div>
-        </div>
-        <ul>
-          <li><i style="background:var(--bad)"></i>Slow to open on phones</li>
-          <li><i style="background:var(--mid)"></i>Hard to find on Google</li>
-          <li><i style="background:var(--mid)"></i>No WhatsApp button</li>
-          <li class="lk"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>4 more in the full report</li>
-        </ul>
-      </div>
     </div>
 
     <div class="steps3">
       <div><b>1</b>Enter your website</div>
       <div><b>2</b>See your free score</div>
-      <div><b>3</b>Unlock the full report</div>
+      <div><b>3</b>Register for the full report</div>
     </div>
   </div>
 </section>
@@ -285,19 +260,19 @@ h1 span{color:var(--acc)}
           <div class="issues" id="issues"></div>
 
           <div class="locked no-print" id="locked" hidden>
-            <div class="ghosts"><div></div><div></div><div></div></div>
+            <div class="ghosts" id="ghosts" aria-hidden="true"></div>
             <div class="gate">
               <div class="gate-in">
                 <div class="lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-                <h3 id="gate-title">Unlock the full report</h3>
-                <p>See every problem, the evidence we found, how to fix it, and what it means for your business.</p>
+                <h3 id="gate-title">Register free to see the full report</h3>
+                <p>Every problem, how to fix it, and what it means for your business.</p>
                 <form class="form" id="unlockform" novalidate>
                   <input id="name" type="text" autocomplete="name" placeholder="Your name" aria-label="Your name" required>
                   <div class="row2">
-                    <input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp: 0712 345 678" aria-label="WhatsApp number">
+                    <input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp number" aria-label="WhatsApp number">
                     <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Email" aria-label="Email">
                   </div>
-                  <button class="btn primary" id="unlockbtn" type="submit">Unlock the full report</button>
+                  <button class="btn primary" id="unlockbtn" type="submit">Register free</button>
                   <p class="bad" id="gate-err" hidden></p>
                   <small>WhatsApp or email, one is enough. JamiiTek may contact you about this report. No daily marketing messages.</small>
                 </form>
@@ -432,7 +407,13 @@ h1 span{color:var(--acc)}
       ? d.issue_count + " in total, worst first."
       : (d.locked_count > 0 ? "Showing " + Math.min(FREE, d.issue_count) + " of " + d.issue_count + "." : "");
     $("locked").hidden = d.full || !d.locked_count;
-    $("gate-title").textContent = "Unlock the other " + d.locked_count + " problems";
+    $("gate-title").textContent = "Register free to see all " + d.issue_count + " problems";
+    list.classList.toggle("fade", !d.full && d.locked_count > 0);
+    var gh = $("ghosts"); gh.textContent = "";
+    for (var gi = 0; gi < Math.min(Math.max(d.locked_count || 0, 3), 5); gi++) {
+      var g1 = el("div", "ghost"), g2 = el("div");
+      g1.appendChild(el("s")); g2.appendChild(el("u")); g2.appendChild(el("u")); g1.appendChild(g2); gh.appendChild(g1);
+    }
     $("sumbox").hidden = !d.summary;
     $("aisum").textContent = d.summary || "";
     $("print").hidden = !d.full;
@@ -455,8 +436,7 @@ h1 span{color:var(--acc)}
     post("/scan/run/", {url: url, company: $("company").value}).then(function (r) {
       if (!r.ok) { showErr(err, r.data.error || "The scan didn't go through. Please try again."); return; }
       render(r.data);
-      $("demo").hidden = true;
-      $("report").scrollIntoView({behavior: "smooth", block: "start"});
+            $("report").scrollIntoView({behavior: "smooth", block: "start"});
     }).catch(function () {
       showErr(err, "Couldn't reach the scanner. Check your connection and try again.");
     }).then(function () { btn.disabled = false; btn.textContent = "Scan my website"; progress(false); });
@@ -476,12 +456,12 @@ h1 span{color:var(--acc)}
       render(r.data);
     }).catch(function () {
       showErr(err, "Couldn't reach the scanner. Please try again.");
-    }).then(function () { btn.disabled = false; btn.textContent = "Unlock the full report"; });
+    }).then(function () { btn.disabled = false; btn.textContent = "Register free"; });
   });
 
   $("print").addEventListener("click", function () { window.print(); });
   $("again").addEventListener("click", function () {
-    $("report").hidden = true; $("demo").hidden = false; $("url").value = ""; window.scrollTo({top: 0, behavior: "smooth"}); $("url").focus();
+    $("report").hidden = true; $("url").value = ""; window.scrollTo({top: 0, behavior: "smooth"}); $("url").focus();
   });
 })();
 </script>
