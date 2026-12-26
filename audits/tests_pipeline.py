@@ -63,9 +63,13 @@ class DiscoveryParseTests(TestCase):
         self.assertEqual(discovery.tz_mobile("+254 712 345 678"), "")  # Kenya
 
     def test_plan_walks_every_city_group_and_tile(self):
-        steps = discovery.plan(["Dar es Salaam", "Arusha", "Nowhere"], ["food", "bogus"])
-        self.assertEqual(len(steps), 2 * 1 * discovery.GRID ** 2)
-        self.assertIn("out center tags", discovery.build_query("food", steps[0][2]))
+        steps = discovery.plan(["Dar es Salaam", "Moshi", "Nowhere"], ["food", "bogus"])
+        # Dar es Salaam is cut 6x6, Moshi 3x3; one group.
+        self.assertEqual(len(steps), 36 + 9)
+        self.assertEqual(len({s[2] for s in steps if s[0] == "Dar es Salaam"}), 36)
+        query = discovery.build_query("food", steps[0][2])
+        self.assertIn("out center tags", query)
+        self.assertIn('[~"^(phone|contact:phone', query)
 
 
 class PipelineStepTests(TestCase):
