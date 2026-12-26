@@ -30,6 +30,14 @@ input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(245,166
 .err{background:#FFF1F0;color:#9F1D12;border:1px solid #FACBC6;border-radius:11px;padding:10px 12px;font-size:.9rem}
 .btn{width:100%;margin-top:4px}
 .back{display:block;text-align:center;margin-top:16px;font-size:.85rem;color:var(--muted)}
+.sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:20px;text-decoration:none}
+.sso img{height:20px;width:auto}
+.sso-note{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin:20px 0 -6px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#E3E8F0}
+details.local summary{cursor:pointer;color:var(--muted);font-size:.85rem;text-align:center;margin-top:18px;list-style:none}
+details.local summary::-webkit-details-marker{display:none}
+details.local[open] summary{display:none}
 </style>
 </head>
 <body>
@@ -40,6 +48,15 @@ input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(245,166
   <h1>Admin sign in</h1>
   <p class="sub">This area is for JamiiTek staff only.</p>
 
+  {% if manage_sso_link %}
+  <a class="btn primary lg sso" href="{{ manage_sso_link }}" id="manage-sso">
+    <img src="{% static 'jt/img/logo-96.png' %}" alt="" width="23" height="20">Ingia kwa akaunti ya Manage
+  </a>
+  <p class="sso-note">Username, password na 2FA zile zile za JamiiTek Manage.</p>
+  <details class="local"{% if form.errors or form.non_field_errors %} open{% endif %}>
+  <summary>Ingia kwa password ya hapa (akiba)</summary>
+  <div class="or">au</div>
+  {% endif %}
   <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
     {% if form.errors or form.non_field_errors %}
       <div class="err" role="alert">Wrong username or password. Please try again.</div>
@@ -50,15 +67,16 @@ input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(245,166
     <div>
       <label for="id_username">Username</label>
       <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="off"
-             value="{{ form.username.value|default:'' }}" required autofocus>
+             value="{{ form.username.value|default:'' }}" required{% if not manage_sso_link %} autofocus{% endif %}>
     </div>
     <div>
       <label for="id_password">Password</label>
       <input type="password" name="password" id="id_password" autocomplete="current-password" required>
     </div>
     <input type="hidden" name="next" value="{{ next }}">
-    <button class="btn primary lg" type="submit">Sign in</button>
+    <button class="btn {% if manage_sso_link %}ghost{% else %}primary{% endif %} lg" type="submit">Sign in</button>
   </form>
+  {% if manage_sso_link %}</details>{% endif %}
   <a class="back" href="/">← Back to the website scan</a>
 </main>
 </body>
