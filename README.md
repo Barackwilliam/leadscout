@@ -342,3 +342,49 @@ Change the free slice with `SCAN_FREE_ISSUES` (default 3).
 
 Every response carries `Server-Timing: app;dur=<ms>`, so the server's own time
 shows in the browser's DevTools.
+
+---
+
+## Background lead pipeline (Dec 2026)
+
+LeadScout now finds leads on its own and keeps them moving, with no paid
+worker or cron. Code: `audits/lead_pipeline.py`.
+
+1. **Find** - one small OpenStreetMap search per step (one kind of business,
+   one part of one city), up to `discover_per_day`. Only named, contactable
+   local businesses; chains, banks, telecoms and government are skipped.
+   Businesses with no website at all go straight to "report ready".
+2. **Check** - a few sites per step, at standard depth. Healthy sites are set
+   aside; sites that don't open are treated as hot leads.
+3. **Draft** - Kiswahili WhatsApp and email drafts for the best leads with a
+   mobile number or email. Every draft ends with an opt-out line ("jibu ACHA").
+4. **Poster** - one sample poster per step from JamiiTek Studio for hot leads.
+
+**Nothing is ever sent automatically.** Each draft is a button that opens
+WhatsApp (wa.me) or the mail app with the text filled in; a person reads it,
+sends it, and presses "Nimetuma".
+
+How it runs: any request starts a step in a background thread at most once a
+minute, and a database lock lets only one step run every
+`step_every_minutes`. An uptime monitor pinging the site every 5 minutes keeps
+the free Render service awake and the pipeline moving.
+
+Where to see it:
+- Admin: `/admin/audits/lead/board/` (the "Ubao wa wateja" button on Leads)
+- Settings and on/off switch: `/admin/audits/pipelinestate/`
+- JamiiTek Manage, through `/api/admin/pipeline/`, `/api/admin/leads/<id>/`,
+  `/api/admin/leads/<id>/action/` and `/api/admin/pipeline/run/`
+  (header `X-Admin-Key`)
+
+Environment:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PIPELINE_AUTORUN` | `true` | `false` stops requests from starting steps |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | retired models fall back to this |
+| `OUTREACH_SENDER_NAME` | `JamiiTek` | name signed under drafts |
+| `STUDIO_PITCH_URL` | empty | e.g. `https://studio.jamiitek.co.tz` |
+| `STUDIO_PITCH_KEY` | empty | same value as `PITCH_API_KEY` on Studio |
+| `PUBLIC_BASE_URL` | `https://scan.jamiitek.co.tz` | used in poster links |
+
+Business listings (c) OpenStreetMap contributors, ODbL.

@@ -44,6 +44,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "audits.lead_pipeline.PipelineKickMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -111,9 +112,21 @@ CORS_ALLOWED_ORIGINS = [
 # (audits/admin_api.py). Empty = the endpoint answers 404.
 JAMIITEK_ADMIN_KEY = os.environ.get("JAMIITEK_ADMIN_KEY", "")
 
+# --- Background lead pipeline (audits/lead_pipeline.py) ---------------------
+# Any request (the uptime monitor's ping is enough) may start a small step.
+# Turn it off with PIPELINE_AUTORUN=false; cities, limits and the on/off switch
+# live in the admin under "Pipeline settings".
+import sys  # noqa: E402
+PIPELINE_AUTORUN = (os.environ.get("PIPELINE_AUTORUN", "true").lower() == "true"
+                    and "test" not in sys.argv[1:2])
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://scan.jamiitek.co.tz")
+# JamiiTek Studio makes the sample posters. Empty = no posters.
+STUDIO_PITCH_URL = os.environ.get("STUDIO_PITCH_URL", "")
+STUDIO_PITCH_KEY = os.environ.get("STUDIO_PITCH_KEY", "")
+
 # --- Engine configuration --------------------------------------------------
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 PAGESPEED_API_KEY = os.environ.get("PAGESPEED_API_KEY", "")
 OUTREACH_SENDER_NAME = os.environ.get("OUTREACH_SENDER_NAME", "")
 

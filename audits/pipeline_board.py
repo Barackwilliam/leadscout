@@ -1,0 +1,169 @@
+"""The lead board: stages, and lead data shaped for the admin and for Manage."""
+
+from __future__ import annotations
+
+from django.conf import settings
+from django.db.models import Count, Prefetch
+
+from . import outreach as drafts
+from .models import Lead, Outreach, PipelineState
+from .pipeline_actions import ACTIONS
+
+# (key, Kiswahili label, statuses)
+STAGES = [
+    ("new", "Mpya", [Lead.Status.DISCOVERED]),
+    ("report", "Ripoti tayari", [Lead.Status.AUDITED, Lead.Status.PREVIEW_READY]),
+    ("drafted", "Rasimu tayari", [Lead.Status.DRAFTED]),
+    ("sent", "Imetumwa", [Lead.Status.CONTACTED]),
+    ("replied", "Amejibu", [Lead.Status.REPLIED, Lead.Status.NEGOTIATING]),
+    ("won", "Tumepata kazi", [Lead.Status.WON]),
+    ("closed", "Imefungwa", [Lead.Status.LOST, Lead.Status.REJECTED, Lead.Status.OPTED_OUT]),
+]
+STAGE_OF = {status: key for key, _, statuses in STAGES for status in statuses}
+
+STATUS_SW = {
+    Lead.Status.DISCOVERED: "Mpya, inasubiri ukaguzi",
+    Lead.Status.AUDITED: "Ripoti tayari",
+    Lead.Status.PREVIEW_READY: "Ripoti na mfano tayari",
+    Lead.Status.DRAFTED: "Rasimu ya ujumbe tayari",
+    Lead.Status.CONTACTED: "Ujumbe umetumwa",
+    Lead.Status.REPLIED: "Amejibu",
+    Lead.Status.NEGOTIATING: "Tunazungumza",
+    Lead.Status.WON: "Tumepata kazi",
+    Lead.Status.LOST: "Hakuna kazi",
+    Lead.Status.REJECTED: "Si mteja wetu",
+    Lead.Status.OPTED_OUT: "Ameomba tusimtumie tena",
+}
+
+
+def base_url() -> str:
+    return getattr(settings, "PUBLIC_BASE_URL", "https://scan.jamiitek.co.tz").rstrip("/")
+
+
+def _iso(v):
+    return v.isoformat() if v else None
+
+
+def message_dict(m: Outreach) -> dict:
+    return {
+        "id": m.pk,
+        "channel": m.channel,
+        "status": m.status,
+        "to": m.to_address,
+        "subject": m.subject,
+        "body": m.body,
+        "send_link": drafts.send_link(m) if m.status == Outreach.Status.DRAFT else "",
+        "sent_at": _iso(m.sent_at),
+        "created_at": _iso(m.created_at),
+    }
+
+
+def poster_url(lead: Lead) -> str:
+    from .models import PitchPoster
+    try:
+        poster = lead.poster
+    except PitchPoster.DoesNotExist:
+        poster = None
+    return f"{base_url()}/pitch/{poster.pk}.jpg" if poster else ""
+
+
+def lead_card(lead: Lead) -> dict:
+    return {
+        "id": str(lead.id),
+        "business_name": lead.business_name,
+        "website": lead.website,
+        "has_website": lead.has_website,
+        "city": lead.city,
+        "category": lead.category,
+        "phone": lead.phone,
+        "whatsapp": lead.whatsapp,
+        "email": lead.email,
+        "score": lead.latest_score,
+        "opportunity": lead.opportunity,
+        "status": lead.status,
+        "status_sw": STATUS_SW.get(lead.status, lead.status),
+        "stage": STAGE_OF.get(lead.status, "closed"),
+        "source": lead.source,
+        "note": lead.pipeline_note,
+        "opted_out": lead.opted_out,
+        "messages": [message_dict(m) for m in lead.outreach.all()],
+        "poster_url": poster_url(lead),
+        "updated_at": _iso(lead.updated_at),
+    }
+
+
+def lead_report(lead: Lead) -> dict:
+    """Everything known about one lead - the full report for Manage."""
+    data = lead_card(lead)
+    audit = lead.latest_audit
+    data.update({
+        "address": lead.address,
+        "latitude": lead.latitude,
+        "longitude": lead.longitude,
+        "map_link": (f"https://www.openstreetmap.org/{lead.osm_ref}" if lead.osm_ref else ""),
+        "contacts": [{"name": c.name, "email": c.email, "phone": c.phone,
+                      "whatsapp": c.whatsapp, "confidence": c.confidence}
+                     for c in lead.contacts.all()],
+        "audit": None,
+        "actions": ACTIONS,
+    })
+    if audit:
+        findings = sorted((f for f in (audit.findings or []) if f.get("penalty", 0) > 0),
+                          key=lambda f: -f.get("penalty", 0))
+        data["audit"] = {
+            "ok": audit.ok,
+            "error": audit.error[:300],
+            "url": audit.final_url or audit.requested_url,
+            "page_title": audit.page_title,
+            "overall": audit.overall,
+            "grade": audit.grade,
+            "headline": audit.headline,
+            "scores": {"design": audit.score_design, "mobile": audit.score_mobile,
+                       "speed": audit.score_speed, "seo": audit.score_seo,
+                       "trust": audit.score_trust},
+            "opportunity_label": audit.opportunity_label,
+            "summary": audit.summary,
+            "findings": findings,
+            "pagespeed": audit.pagespeed,
+            "created_at": _iso(audit.created_at),
+        }
+    return data
+
+
+def _with_related(qs):
+    return qs.prefetch_related(
+        Prefetch("outreach", queryset=Outreach.objects.order_by("channel")),
+    ).select_related("poster")
+
+
+def overview(per_stage: int = 30) -> dict:
+    counts = dict(Lead.objects.values_list("status").annotate(n=Count("id")))
+    stages = []
+    for key, label, statuses in STAGES:
+        qs = _with_related(Lead.objects.filter(status__in=statuses))
+        if key == "closed":
+            qs = qs.order_by("-updated_at")
+        else:
+            qs = qs.order_by("-opportunity", "-updated_at")
+        stages.append({
+            "key": key,
+            "label": label,
+            "count": sum(counts.get(s, 0) for s in statuses),
+            "leads": [lead_card(x) for x in qs[:per_stage]],
+        })
+    state = PipelineState.load()
+    return {
+        "stages": stages,
+        "pipeline": {
+            "enabled": state.enabled,
+            "cities": state.city_list(),
+            "groups": state.group_list(),
+            "discover_per_day": state.discover_per_day,
+            "discovered_today": state.discovered_today,
+            "last_step_at": _iso(state.last_step_at),
+            "last_step_summary": state.last_step_summary,
+            "last_error": state.last_error,
+            "running": bool(state.locked_until),
+        },
+        "attribution": "Business listings (c) OpenStreetMap contributors, ODbL.",
+    }

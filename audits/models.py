@@ -11,25 +11,45 @@ class Lead(models.Model):
         DISCOVERED = "discovered", "Discovered"
         AUDITED = "audited", "Audited"
         PREVIEW_READY = "preview_ready", "Preview ready"
+        DRAFTED = "drafted", "Message drafted"
         CONTACTED = "contacted", "Contacted"
         REPLIED = "replied", "Replied"
         NEGOTIATING = "negotiating", "Negotiating"
         WON = "won", "Won"
         LOST = "lost", "Lost"
         REJECTED = "rejected", "Not a fit"
+        OPTED_OUT = "opted_out", "Asked not to be contacted"
 
     class Source(models.TextChoices):
         SELF_SCAN = "self_scan", "Scanned themselves"
         MANUAL = "manual", "Added by hand"
         MAPS = "maps", "Google Maps"
         DIRECTORY = "directory", "Directory import"
+        OSM = "osm", "OpenStreetMap"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     business_name = models.CharField(max_length=255, blank=True)
-    website = models.URLField(max_length=500, unique=True)
+    # Blank for a business that has no website at all - often the best lead.
+    website = models.URLField(max_length=500, blank=True, default="")
     industry = models.CharField(max_length=120, blank=True)
     city = models.CharField(max_length=120, blank=True)
     country = models.CharField(max_length=80, blank=True)
+
+    # Public business details from the listing the lead was found in.
+    osm_ref = models.CharField(max_length=40, blank=True, default="",
+                               help_text="OpenStreetMap element, e.g. node/123")
+    category = models.CharField(max_length=80, blank=True, default="")
+    phone = models.CharField(max_length=40, blank=True, default="")
+    whatsapp = models.CharField(max_length=20, blank=True, default="")
+    email = models.EmailField(blank=True, default="")
+    address = models.CharField(max_length=255, blank=True, default="")
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+
+    # Set when the business says it doesn't want messages. Nothing is ever
+    # drafted for an opted-out lead again.
+    opted_out = models.BooleanField(default=False)
+    pipeline_note = models.CharField(max_length=255, blank=True, default="")
 
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DISCOVERED)
     source = models.CharField(max_length=20, choices=Source.choices, default=Source.MANUAL)
@@ -48,9 +68,19 @@ class Lead(models.Model):
             models.Index(fields=["status", "-opportunity"]),
             models.Index(fields=["-created_at"]),
         ]
+        constraints = [
+            models.UniqueConstraint(fields=["website"], condition=~models.Q(website=""),
+                                    name="lead_website_unique_when_set"),
+            models.UniqueConstraint(fields=["osm_ref"], condition=~models.Q(osm_ref=""),
+                                    name="lead_osm_ref_unique_when_set"),
+        ]
 
     def __str__(self):
-        return self.business_name or self.website
+        return self.business_name or self.website or self.osm_ref
+
+    @property
+    def has_website(self) -> bool:
+        return bool(self.website)
 
     @property
     def latest_audit(self):
@@ -269,6 +299,8 @@ class Outreach(models.Model):
     contact = models.ForeignKey(Contact, null=True, blank=True, on_delete=models.SET_NULL)
     channel = models.CharField(max_length=12, choices=Channel.choices)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
+    # Phone number (digits, country code first) or email address it goes to.
+    to_address = models.CharField(max_length=160, blank=True, default="")
     subject = models.CharField(max_length=255, blank=True)
     body = models.TextField()
     preview_url = models.URLField(max_length=500, blank=True)
@@ -285,3 +317,66 @@ class Outreach(models.Model):
         self.save(update_fields=["status", "sent_at"])
         self.lead.status = Lead.Status.CONTACTED
         self.lead.save(update_fields=["status"])
+
+
+class PipelineState(models.Model):
+    """Settings and progress of the background lead pipeline. One row (pk=1).
+
+    The pipeline runs inside the web service in small steps, each started by an
+    ordinary request (the uptime monitor's ping is enough), so it needs no paid
+    worker or cron. Edit this row in the admin to change cities or pause it.
+    """
+
+    enabled = models.BooleanField(default=True)
+    cities = models.TextField(
+        default="Dar es Salaam,Arusha,Mwanza,Dodoma,Zanzibar,Moshi,Mbeya,Morogoro,Tanga",
+        help_text="Comma-separated. Must be cities the finder knows (see engine/discovery.py).",
+    )
+    groups = models.TextField(
+        default="hotels,food,health,shops,offices,schools,trades",
+        help_text="Comma-separated business groups to search.",
+    )
+    discover_per_day = models.PositiveSmallIntegerField(default=40)
+    audits_per_step = models.PositiveSmallIntegerField(default=3)
+    drafts_per_step = models.PositiveSmallIntegerField(default=5)
+    step_every_minutes = models.PositiveSmallIntegerField(default=5)
+
+    cursor = models.PositiveIntegerField(default=0)
+    day = models.DateField(null=True, blank=True)
+    discovered_today = models.PositiveIntegerField(default=0)
+
+    locked_until = models.DateTimeField(null=True, blank=True)
+    last_step_at = models.DateTimeField(null=True, blank=True)
+    last_step_summary = models.CharField(max_length=255, blank=True, default="")
+    last_error = models.TextField(blank=True, default="")
+
+    class Meta:
+        verbose_name = "pipeline settings"
+        verbose_name_plural = "pipeline settings"
+
+    def __str__(self):
+        return "Lead pipeline"
+
+    @classmethod
+    def load(cls) -> "PipelineState":
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def city_list(self):
+        return [c.strip() for c in self.cities.split(",") if c.strip()]
+
+    def group_list(self):
+        return [g.strip() for g in self.groups.split(",") if g.strip()]
+
+
+class PitchPoster(models.Model):
+    """A sample social-media poster for a lead, made by JamiiTek Studio."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    lead = models.OneToOneField(Lead, related_name="poster", on_delete=models.CASCADE)
+    image = models.BinaryField()
+    content_type = models.CharField(max_length=40, default="image/jpeg")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Poster for {self.lead}"

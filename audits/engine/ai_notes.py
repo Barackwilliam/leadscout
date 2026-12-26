@@ -26,7 +26,11 @@ import requests
 logger = logging.getLogger(__name__)
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+# llama-3.3-70b-versatile was retired for free Groq accounts in Dec 2026, so
+# the default is a model the free tier still serves. If GROQ_MODEL names one
+# Groq has retired, _call() retries once with FALLBACK_MODEL.
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+FALLBACK_MODEL = "openai/gpt-oss-120b"
 TIMEOUT = 30
 
 
@@ -55,37 +59,60 @@ Rules:
 """
 
 
+def _payload(model, messages, temperature, max_tokens) -> dict:
+    body = {"model": model, "messages": messages, "temperature": temperature,
+            "max_tokens": max_tokens}
+    if model.startswith("openai/gpt-oss"):
+        # Reasoning models spend tokens thinking before they answer. Keep the
+        # thinking short and leave room for the answer itself.
+        body["reasoning_effort"] = "low"
+        body["max_tokens"] = max_tokens + 700
+    return body
+
+
+def _model_gone(resp) -> bool:
+    text = resp.text.lower()
+    return resp.status_code in (400, 403, 404) and (
+        "decommissioned" in text or "model_not_found" in text
+        or "does not exist" in text or "not available" in text)
+
+
 def _call(messages, *, model=None, api_key=None, temperature=0.4, max_tokens=400) -> Optional[str]:
     key = api_key or os.environ.get("GROQ_API_KEY", "")
     if not key:
         logger.info("No GROQ_API_KEY set - skipping AI generation.")
         return None
 
-    try:
-        resp = requests.post(
-            GROQ_URL,
-            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-            json={
-                "model": model or os.environ.get("GROQ_MODEL", DEFAULT_MODEL),
-                "messages": messages,
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-            },
-            timeout=TIMEOUT,
-        )
-    except requests.RequestException as exc:
-        logger.warning("Groq call failed: %s", exc.__class__.__name__)
-        return None
+    chosen = model or os.environ.get("GROQ_MODEL", "") or DEFAULT_MODEL
+    tried = []
+    while chosen and chosen not in tried:
+        tried.append(chosen)
+        try:
+            resp = requests.post(
+                GROQ_URL,
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                         "User-Agent": "JamiiTek-LeadScout/1.0"},
+                json=_payload(chosen, messages, temperature, max_tokens),
+                timeout=TIMEOUT,
+            )
+        except requests.RequestException as exc:
+            logger.warning("Groq call failed: %s", exc.__class__.__name__)
+            return None
 
-    if resp.status_code != 200:
-        logger.warning("Groq returned %s: %s", resp.status_code, resp.text[:200])
-        return None
+        if resp.status_code == 200:
+            try:
+                content = resp.json()["choices"][0]["message"]["content"]
+            except (KeyError, IndexError, ValueError, TypeError):
+                logger.warning("Unexpected Groq response shape.")
+                return None
+            return (content or "").strip() or None
 
-    try:
-        return resp.json()["choices"][0]["message"]["content"].strip()
-    except (KeyError, IndexError, ValueError):
-        logger.warning("Unexpected Groq response shape.")
+        logger.warning("Groq returned %s for %s: %s", resp.status_code, chosen, resp.text[:200])
+        if _model_gone(resp):
+            chosen = FALLBACK_MODEL
+            continue
         return None
+    return None
 
 
 def _findings_block(scorecard, findings) -> str:
