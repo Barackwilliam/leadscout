@@ -19,6 +19,8 @@ ACTIONS = {
     "skip": "Si mteja wetu",
     "opt_out": "Ameomba tusimtumie tena",
     "redraft": "Andika upya",
+    "site_template": "Tovuti ya mfano: template",
+    "site_ai": "Tovuti ya mfano: AI",
 }
 
 
@@ -52,6 +54,22 @@ def apply(lead: Lead, action: str, *, outreach_id=None) -> Lead:
         lead.refresh_from_db()
         return lead
 
+    if action in ("site_template", "site_ai"):
+        if lead.opted_out:
+            raise ActionError("this business asked not to be contacted")
+        if action == "site_ai":
+            # Groq can take longer than a web request may last: do it in the
+            # background. The report shows the new site a minute later.
+            from . import sites
+            if not sites._ai_ready():
+                raise ActionError("AI haijawekwa (GROQ_API_KEY)")
+            lead_id = lead.pk
+            transaction.on_commit(lambda: _in_background(remake_site, lead_id, "ai"))
+            return lead
+        remake_site(lead.pk, "template")
+        lead.refresh_from_db()
+        return lead
+
     if action == "replied":
         lead.outreach.filter(status=Outreach.Status.SENT).update(
             status=Outreach.Status.REPLIED, replied_at=timezone.now())
@@ -71,3 +89,46 @@ def apply(lead: Lead, action: str, *, outreach_id=None) -> Lead:
         lead.status = Lead.Status.OPTED_OUT
     lead.save()
     return lead
+
+
+def _in_background(fn, *args):
+    import threading
+    from django.db import connection
+
+    def run():
+        try:
+            fn(*args)
+        finally:
+            connection.close()
+    threading.Thread(target=run, daemon=True).start()
+
+
+def remake_site(lead_id, source: str):
+    """Make the lead's sample site again (same link) and rebuild unsent drafts
+    so they carry it. Raises ActionError when the wanted kind could not be made."""
+    import logging
+    from . import sites
+    from .models import LeadSite
+    lead = Lead.objects.get(pk=lead_id)
+    try:
+        site = sites.make_site(lead, source=source)
+    except Exception:
+        logging.getLogger(__name__).exception("Remaking site failed for %s", lead_id)
+        site = None
+    wanted = LeadSite.Source.AI if source == "ai" else LeadSite.Source.TEMPLATE
+    if site is None or site.source != wanted:
+        note = ("AI haikuweza kutengeneza tovuti ya mfano; jaribu tena baadaye" if source == "ai"
+                else "Hakuna template hai inayofaa kundi la biashara hii")
+        Lead.objects.filter(pk=lead_id).update(pipeline_note=note[:255])
+        if source == "template":
+            raise ActionError(note)
+        return None
+    with transaction.atomic():
+        if lead.outreach.filter(status=Outreach.Status.DRAFT).exists() and \
+                not lead.outreach.exclude(status=Outreach.Status.DRAFT).exists():
+            lead.outreach.filter(status=Outreach.Status.DRAFT).delete()
+            if lead.status == Lead.Status.DRAFTED:
+                lead.status = Lead.Status.AUDITED
+                lead.save(update_fields=["status", "updated_at"])
+            drafts.make_drafts(lead)
+    return site

@@ -254,12 +254,19 @@ def draft(state: PipelineState) -> int:
              .exclude(pipeline_note=NO_CONTACT_NOTE)
              .order_by("-opportunity", "created_at")[:state.drafts_per_step])
     made = 0
+    ai_left = 1     # Groq's free tier takes about one full page a minute
     for lead in leads:
+        if _wants_ai_site(lead, state):
+            if ai_left == 0:
+                continue        # its turn comes next step, so it still gets an AI page
+            ai_left -= 1
         if lead.website and state.is_skipped(lead.website):
             lead.status = Lead.Status.REJECTED
             lead.pipeline_note = SKIPPED_NOTE
             lead.save(update_fields=["status", "pipeline_note", "updated_at"])
             continue
+        _site_first(lead, state)
+        _poster_first(lead)
         new = outreach.make_drafts(lead)
         if new:
             made += len(new)
@@ -267,6 +274,44 @@ def draft(state: PipelineState) -> int:
             lead.pipeline_note = NO_CONTACT_NOTE
             lead.save(update_fields=["pipeline_note", "updated_at"])
     return made
+
+
+def _wants_ai_site(lead: Lead, state: PipelineState) -> bool:
+    from . import sites
+    from .models import LeadSite
+    if LeadSite.objects.filter(lead=lead).exists():
+        return False
+    return sites.needs_ai(lead, state.site_source)
+
+
+def _site_first(lead: Lead, state: PipelineState):
+    """Every lead with a way to reach it gets a sample website before its
+    draft, so the message can link to it. A failure never blocks the draft."""
+    from . import sites
+    from .models import LeadSite
+    if state.site_source == "off" or LeadSite.objects.filter(lead=lead).exists():
+        return
+    if not (lead.phone or lead.whatsapp or lead.email or lead.contacts.exists()):
+        return
+    try:
+        sites.make_site(lead, source=state.site_source)
+    except Exception:
+        logger.exception("Sample site before draft failed for %s", lead.pk)
+
+
+def _poster_first(lead: Lead):
+    """Hot leads get their sample poster before the draft, so the message can
+    link to it. A failed poster never blocks the draft."""
+    from . import studio
+    from .models import PitchPoster
+    if not studio.configured() or (lead.opportunity or 0) < POSTER_MIN_OPPORTUNITY:
+        return
+    if PitchPoster.objects.filter(lead=lead).exists():
+        return
+    try:
+        studio.make_poster(lead)
+    except Exception:
+        logger.exception("Poster before draft failed for %s", lead.pk)
 
 
 def poster(state: PipelineState) -> int:

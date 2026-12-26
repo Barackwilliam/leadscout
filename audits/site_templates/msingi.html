@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{jina}} · {{aina_mji}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --a: {{rangi}}; --ink: #111827; --grey: #6b7280; --line: #e5e7eb; --paper: #f8fafc; --wa: #25d366; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+  h1, h2, h3, .logo { font-family: Sora, Inter, sans-serif; line-height: 1.15; }
+
+  header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+  .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--a); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .menu { display: flex; gap: 28px; font-weight: 600; font-size: 15px; color: #4b5563; }
+  .menu a:hover { color: var(--a); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; border-radius: 999px; font-weight: 700; font-family: Sora, Inter, sans-serif; font-size: 15px; transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .btn-a { background: var(--a); color: #fff; }
+  .btn-wa { background: var(--wa); color: #fff; }
+  .btn-line { border: 2px solid #fff; color: #fff; }
+
+  .hero { position: relative; overflow: hidden; color: #fff; padding: 96px 0 110px;
+          background: radial-gradient(800px 420px at 85% 10%, color-mix(in srgb, var(--a) 55%, #fff 45%) 0%, transparent 60%),
+                      radial-gradient(600px 400px at 95% 100%, color-mix(in srgb, var(--a) 40%, #fff 60%) 0%, transparent 60%),
+                      linear-gradient(110deg, color-mix(in srgb, var(--a) 35%, #000 65%) 0%, color-mix(in srgb, var(--a) 85%, #000 15%) 100%); }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px); background-size: 26px 26px; mask-image: linear-gradient(90deg, transparent, #000); }
+  .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+  .eyebrow { display: inline-block; padding: 7px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); background: rgba(0,0,0,.18); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(38px, 6vw, 68px); font-weight: 800; margin: 18px 0 14px; }
+  .hero p { font-size: 18px; color: #e5e7eb; max-width: 520px; }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+  .map-card { background: #fff; color: var(--ink); border-radius: 22px; padding: 14px; box-shadow: 0 30px 60px rgba(0,0,0,.28); }
+  .map-card iframe, .map-card .map-fake { width: 100%; height: 230px; border: 0; border-radius: 14px; display: block; }
+  .map-fake { background: linear-gradient(160deg, #e8eef6 0 40%, #dbe7d8 40% 55%, #e8eef6 55%); position: relative; }
+  .map-fake::after { content: ""; position: absolute; left: 50%; top: 45%; width: 30px; height: 30px; background: #e53935; border-radius: 50% 50% 50% 0; transform: translate(-50%, -50%) rotate(-45deg); box-shadow: 0 0 0 8px rgba(229,57,53,.15); }
+  .map-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 6px 4px; }
+  .map-row h3 { font-size: 18px; }
+  .map-row span { color: var(--grey); font-size: 14px; }
+
+  section { padding: 84px 0; }
+  .center { text-align: center; max-width: 640px; margin: 0 auto 44px; }
+  .center h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 10px; }
+  .center p { color: var(--grey); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 30px; transition: transform .2s, box-shadow .2s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(17,24,39,.08); }
+  .ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--a) 14%, #fff); color: var(--a); margin-bottom: 18px; }
+  .ico svg { width: 26px; height: 26px; }
+  .card h3 { font-size: 20px; margin-bottom: 8px; }
+  .card p { color: var(--grey); font-size: 15px; }
+
+  .contact { background: #fff; border-top: 1px solid var(--line); }
+  .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .line { display: flex; gap: 16px; align-items: center; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+  .line small { display: block; color: var(--grey); font-size: 13px; }
+  .line strong { font-family: Sora, Inter, sans-serif; font-size: 17px; word-break: break-word; }
+  .band { margin-top: 44px; border-radius: 26px; padding: 44px; color: #fff; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;
+          background: linear-gradient(120deg, color-mix(in srgb, var(--a) 70%, #000 30%), var(--a)); }
+  .band h2 { font-size: clamp(24px, 3.4vw, 34px); max-width: 560px; }
+
+  footer { padding: 30px 0 90px; text-align: center; color: var(--grey); font-size: 14px; }
+  .fab { position: fixed; right: 20px; bottom: 20px; width: 60px; height: 60px; border-radius: 50%; background: var(--wa); display: grid; place-items: center; box-shadow: 0 12px 28px rgba(37,211,102,.45); z-index: 20; }
+  .fab svg { width: 30px; height: 30px; fill: #fff; }
+  .ribbon { background: #0b1530; color: #f5b731; text-align: center; font-size: 13px; padding: 8px 12px; font-weight: 600; }
+
+  @media (max-width: 860px) {
+    .menu { display: none; }
+    .hero { padding: 64px 0 80px; }
+    .hero-grid, .cards, .contact-grid { grid-template-columns: 1fr; }
+    .nav .btn { padding: 10px 16px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="ribbon">Mfano wa tovuti ulioandaliwa bure na JamiiTek kwa {{jina}}</div>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><span class="mark">{{herufi}}</span>{{jina}}</a>
+    <nav class="menu"><a href="#">Nyumbani</a><a href="#huduma">Huduma</a><a href="#mahali">Mahali</a><a href="#mawasiliano">Mawasiliano</a></nav>
+    <a class="btn btn-a" href="{{whatsapp_link}}" target="_blank" rel="noopener">{{kitufe}}</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Karibu{{mji_kati}}</span>
+      <h1>{{jina}}</h1>
+      <p>{{aina_mji}}. Tupate kwa urahisi mtandaoni, tuwasiliane kwa WhatsApp au simu.</p>
+      <div class="actions">
+        <a class="btn btn-wa" href="{{whatsapp_link}}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-line" href="{{simu_link}}">Piga simu</a>
+      </div>
+    </div>
+    <div class="map-card" id="mahali">
+      <!--kama:ramani_embed--><iframe src="{{ramani_embed}}" title="Ramani" loading="lazy"></iframe><!--/kama-->
+      <!--bila:ramani_embed--><div class="map-fake"></div><!--/bila-->
+      <div class="map-row">
+        <div><h3>Mahali tulipo</h3><span>{{anwani_au_mji}}</span></div>
+        <a class="btn btn-a" href="{{ramani_link}}" target="_blank" rel="noopener">Njia</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="huduma">
+  <div class="wrap">
+    <div class="center">
+      <h2>Kila kitu mteja anahitaji, sehemu moja</h2>
+      <p>Mteja akitutafuta Google atatupata hapa, ataona tulipo na atatufikia kwa kubofya mara moja.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.6 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg></div>
+        <h3>Huduma zetu</h3>
+        <p>Tueleze unachohitaji kupitia WhatsApp au simu, tukueleze zaidi kuhusu {{aina_ndogo}} yetu.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></div>
+        <h3>Mahali tulipo</h3>
+        <p>Tunapatikana {{mji_au_tz}}. Bofya Njia upate maelekezo ya kufika kwetu kwenye ramani.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 1-2z"/></svg></div>
+        <h3>Wasiliana nasi</h3>
+        <p>Tuandikie WhatsApp au tupigie simu kwa {{simu}}.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="mawasiliano">
+  <div class="wrap">
+    <div class="center"><h2>Wasiliana nasi</h2><p>Chagua njia inayokufaa.</p></div>
+    <div class="contact-grid">
+      <a class="line" href="{{simu_link}}"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><span><small>Simu</small><strong>{{simu}}</strong></span></a>
+      <a class="line" href="{{whatsapp_link}}" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 1-2z"/></svg></span><span><small>WhatsApp</small><strong>Tuandikie sasa</strong></span></a>
+      <!--kama:barua_pepe--><a class="line" href="mailto:{{barua_pepe}}"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7z"/></svg></span><span><small>Barua pepe</small><strong>{{barua_pepe}}</strong></span></a><!--/kama-->
+      <!--bila:barua_pepe--><a class="line" href="{{ramani_link}}" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"/></svg></span><span><small>Mahali</small><strong>{{mji_au_tz}}</strong></span></a><!--/bila-->
+    </div>
+    <div class="band">
+      <h2>Karibu {{jina}}. Tuandikie leo.</h2>
+      <a class="btn btn-wa" href="{{whatsapp_link}}" target="_blank" rel="noopener">{{kitufe}}</a>
+    </div>
+  </div>
+</section>
+
+<footer>© {{mwaka}} {{jina}}. Tovuti hii ni mfano ulioandaliwa na JamiiTek · jamiitek.com</footer>
+<a class="fab" href="{{whatsapp_link}}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.4 11.4 0 0 1-4.4-3.9c-.3-.5-1.2-1.6-1.2-3s.8-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.7-.1 1.3z"/></svg></a>
+</body>
+</html>

@@ -357,6 +357,14 @@ class PipelineState(models.Model):
                   "as leads, never drafted.",
     )
     next_search_at = models.DateTimeField(null=True, blank=True)
+    site_source = models.CharField(
+        max_length=12, default="auto",
+        choices=[("auto", "Template ikifaa, vinginevyo AI, vinginevyo ya msingi"),
+                 ("template", "Template tu (au ya msingi)"),
+                 ("ai", "AI (au ya msingi)"),
+                 ("off", "Usitengeneze tovuti za mfano")],
+        help_text="How each lead's sample website is made before its message is drafted.",
+    )
 
     cursor = models.PositiveIntegerField(default=0)
     day = models.DateField(null=True, blank=True)
@@ -406,3 +414,73 @@ class PitchPoster(models.Model):
 
     def __str__(self):
         return f"Poster for {self.lead}"
+
+
+class SiteTemplate(models.Model):
+    """A website template uploaded as a zip (index.html plus its css, js and
+    images). Placeholders such as {{jina}} and {{simu}} are filled with each
+    business's own details when its sample site is opened. See audits/sites.py."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=120)
+    groups = models.CharField(
+        max_length=200, default="zote",
+        help_text="Comma-separated business groups it suits: hotels, food, health, shops, "
+                  "offices, schools, trades. 'zote' means any.")
+    active = models.BooleanField(default=True)
+    uses = models.PositiveIntegerField(default=0)
+    note = models.CharField(max_length=255, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "website template"
+
+    def __str__(self):
+        return self.name
+
+    def suits(self, group: str) -> bool:
+        wanted = {g.strip().lower() for g in self.groups.split(",") if g.strip()}
+        return "zote" in wanted or "all" in wanted or (group or "").lower() in wanted
+
+
+class TemplateFile(models.Model):
+    template = models.ForeignKey(SiteTemplate, related_name="files", on_delete=models.CASCADE)
+    path = models.CharField(max_length=300)
+    content = models.BinaryField()
+    content_type = models.CharField(max_length=80, default="application/octet-stream")
+    size = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        unique_together = [("template", "path")]
+        ordering = ["path"]
+
+    def __str__(self):
+        return self.path
+
+
+class LeadSite(models.Model):
+    """A lead's sample website, opened at /mfano/<id>/. Remaking it keeps the
+    same id, so a link already in a draft keeps working."""
+
+    class Source(models.TextChoices):
+        BUILTIN = "builtin", "Ya msingi"
+        TEMPLATE = "template", "Template"
+        AI = "ai", "AI"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    lead = models.OneToOneField(Lead, related_name="site", on_delete=models.CASCADE)
+    source = models.CharField(max_length=12, choices=Source.choices, default=Source.BUILTIN)
+    template = models.ForeignKey(SiteTemplate, null=True, blank=True, related_name="sites",
+                                 on_delete=models.SET_NULL)
+    html = models.TextField(blank=True, default="")
+    view_count = models.PositiveIntegerField(default=0)
+    last_viewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "sample website"
+
+    def __str__(self):
+        return f"Sample site for {self.lead}"

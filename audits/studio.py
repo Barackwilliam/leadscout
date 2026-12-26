@@ -24,15 +24,6 @@ INDUSTRY_PALETTE = {
     "hotels": "tourism", "food": "food", "health": "health", "shops": "retail",
     "offices": "legal", "schools": "education", "trades": "trade",
 }
-TAGLINES = {
-    "hotels": "Vyumba safi na huduma ya kirafiki",
-    "food": "Chakula kitamu, huduma ya haraka",
-    "health": "Huduma ya afya unayoiamini",
-    "shops": "Bidhaa bora kwa bei nzuri",
-    "offices": "Huduma za kitaalamu kwa biashara yako",
-    "schools": "Elimu bora kwa mtoto wako",
-    "trades": "Kazi bora, kwa wakati",
-}
 
 
 def configured() -> bool:
@@ -40,20 +31,16 @@ def configured() -> bool:
 
 
 def poster_text(lead: Lead) -> dict:
-    tagline = TAGLINES.get(lead.industry, "Sasa unapatikana mtandaoni")
-    if lead.city:
-        tagline = f"{tagline} - {lead.city}"
-    phone = lead.whatsapp or lead.phone
-    if phone.startswith("255") and len(phone) == 12:
-        phone = "0" + phone[3:]
-    cta = f"Piga au WhatsApp: {phone}" if phone else "Tutembelee leo"
+    """What Studio's premium pitch poster needs: only facts we know."""
+    from .outreach import category_label, pretty_phone
     palette = PALETTES.get(INDUSTRY_PALETTE.get(lead.industry, "default"), PALETTES["default"])
     return {
-        "headline": (lead.business_name or "Biashara yako")[:80],
-        "subtext": tagline[:140],
-        "call_to_action": cta[:60],
+        "template": "pitch",
+        "business_name": (lead.business_name or "Biashara yako")[:80],
+        "category_label": category_label(lead)[:40],
+        "city": (lead.city or "")[:40],
+        "phone": pretty_phone(lead.whatsapp or lead.phone)[:24],
         "brand_color": palette["accent"],
-        "size": "square",
     }
 
 

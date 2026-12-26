@@ -67,6 +67,11 @@ def poster_url(lead: Lead) -> str:
     return f"{base_url()}/pitch/{poster.pk}.jpg" if poster else ""
 
 
+def _site_url(lead: Lead) -> str:
+    from .sites import site_url
+    return site_url(lead)
+
+
 def lead_card(lead: Lead) -> dict:
     return {
         "id": str(lead.id),
@@ -89,6 +94,7 @@ def lead_card(lead: Lead) -> dict:
         "opted_out": lead.opted_out,
         "messages": [message_dict(m) for m in lead.outreach.all()],
         "poster_url": poster_url(lead),
+        "site_url": _site_url(lead),
         "updated_at": _iso(lead.updated_at),
     }
 
@@ -134,7 +140,7 @@ def lead_report(lead: Lead) -> dict:
 def _with_related(qs):
     return qs.prefetch_related(
         Prefetch("outreach", queryset=Outreach.objects.order_by("channel")),
-    ).select_related("poster")
+    ).select_related("poster", "site")
 
 
 # Checked sites that are fine, or not worth a message, sit under "closed".
