@@ -191,10 +191,44 @@ class AiBudgetTests(TestCase):
     def test_one_ai_page_per_step(self):
         a = lead(business_name="A Lodge", phone="0718000001", status=Lead.Status.AUDITED)
         b = lead(business_name="B Lodge", phone="0718000002", status=Lead.Status.AUDITED)
-        with mock.patch("audits.engine.ai_notes._call", return_value=AI_PAGE) as call:
-            lead_pipeline.draft(PipelineState.load())
+        state = PipelineState.load()
+        state.site_source = "ai"
+        state.save()
+        with mock.patch("audits.engine.ai_notes._call", return_value=AI_PAGE):
+            lead_pipeline.draft(state)
         self.assertEqual(LeadSite.objects.filter(source="ai").count(), 1)
         self.assertEqual(Outreach.objects.values("lead").distinct().count(), 1)
         with mock.patch("audits.engine.ai_notes._call", return_value=AI_PAGE):
-            lead_pipeline.draft(PipelineState.load())
+            lead_pipeline.draft(state)
         self.assertEqual(LeadSite.objects.filter(source="ai").count(), 2)
+
+    @mock.patch.dict("os.environ", {"GROQ_API_KEY": "k"})
+    def test_auto_uses_builtin_even_for_hot_leads(self):
+        hot = lead(business_name="C Lodge", phone="0718000003", status=Lead.Status.AUDITED,
+                   opportunity=95)
+        with mock.patch("audits.engine.ai_notes._call") as call:
+            lead_pipeline.draft(PipelineState.load())
+        call.assert_not_called()
+        self.assertEqual(hot.site.source, LeadSite.Source.BUILTIN)
+
+    def test_prompt_rules(self):
+        self.assertIn("{{kitufe}}, links to {{whatsapp_link}}", sites.AI_SYSTEM)
+        self.assertIn("prices (bei)", sites.AI_SYSTEM)
+
+
+class BuiltinFirstMigrationTests(TestCase):
+    def test_unsent_ai_sites_become_builtin(self):
+        import importlib
+        from django.apps import apps as global_apps
+        mig = importlib.import_module("audits.migrations.0008_builtin_first")
+        a = lead(business_name="A", phone="0718000011")
+        b = lead(business_name="B", phone="0718000012")
+        sa = LeadSite.objects.create(lead=a, source="ai", html="<html>x</html>")
+        sb = LeadSite.objects.create(lead=b, source="ai", html="<html>y</html>")
+        Outreach.objects.create(lead=b, channel="whatsapp", to_address="255718000012",
+                                body="x", status="sent")
+        mig.ai_sites_to_builtin(global_apps, None)
+        sa.refresh_from_db()
+        sb.refresh_from_db()
+        self.assertEqual((sa.source, sa.html), ("builtin", ""))
+        self.assertEqual(sb.source, "ai")
