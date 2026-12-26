@@ -122,30 +122,36 @@ h1 span{color:var(--acc)}
 .issue .fix{margin-top:8px;font-size:.88rem;color:#7C2D12;background:var(--acc-soft);border-radius:9px;padding:8px 10px}
 .issue .fix b{font-weight:700}
 
-.locked{position:relative;margin-top:-56px;padding-top:56px;min-height:440px}
+.locked{position:relative;margin-top:-56px;padding-top:56px;min-height:440px;isolation:isolate}
+.locked::before{content:"";position:absolute;z-index:-1;inset:40px -8px -8px;border-radius:22px;
+  background:radial-gradient(260px 200px at 18% 40%,rgba(249,115,22,.55),transparent 70%),
+             radial-gradient(240px 220px at 82% 30%,rgba(236,72,153,.38),transparent 70%),
+             radial-gradient(300px 220px at 55% 95%,rgba(251,191,36,.5),transparent 70%),
+             radial-gradient(220px 160px at 50% 45%,rgba(234,88,12,.32),transparent 70%),
+             linear-gradient(180deg,#FFF7F0,#FFEFE4)}
 .ghosts{display:grid;gap:10px;user-select:none;pointer-events:none}
-.ghost{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px;border-radius:14px;background:#F8FAFC;border:1px solid var(--line)}
-.ghost s{display:block;width:62px;height:20px;border-radius:7px;background:#FDBA8C}
-.ghost u{display:block;height:12px;border-radius:6px;background:#C3CAD5;margin-top:4px}
-.ghost u+u{width:70%;background:#D9DEE6;margin-top:10px}
+.ghost{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7)}
+.ghost s{display:block;width:62px;height:20px;border-radius:7px;background:#EA580C}
+.ghost u{display:block;height:12px;border-radius:6px;background:#475467;margin-top:4px}
+.ghost u+u{width:70%;background:#98A2B3;margin-top:10px}
 .gate{position:absolute;inset:0;display:grid;place-items:center;padding:18px;
-  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,247,240,.25) 25%,rgba(255,255,255,.4) 100%);
-  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.18) 100%);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 70px);mask-image:linear-gradient(180deg,transparent 0,#000 70px)}
 .gate-in{width:100%;max-width:440px;text-align:center;padding:22px;border-radius:20px;
-  background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85);
+  background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.28));border:1px solid rgba(255,255,255,.75);
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
-  box-shadow:0 24px 60px -28px rgba(15,23,42,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+  box-shadow:0 30px 70px -30px rgba(124,45,18,.55),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
 .lock{width:44px;height:44px;margin:0 auto;border-radius:12px;display:grid;place-items:center;
-  background:var(--acc-soft);color:var(--acc)}
+  background:var(--acc);color:#fff;box-shadow:0 8px 18px -8px rgba(234,88,12,.8)}
 .gate h3{font-family:var(--head);margin-top:10px;font-size:1.15rem;font-weight:800;letter-spacing:-.02em}
-.gate p{color:var(--muted);font-size:.9rem;margin-top:4px}
+.gate p{color:#475467;font-size:.9rem;margin-top:4px}
 .form{display:grid;gap:9px;margin-top:14px;text-align:left}
 .form input{width:100%;font:inherit;font-size:.98rem;padding:12px 13px;border-radius:11px;
-  border:1px solid #D5DCE7;background:rgba(255,255,255,.9);color:var(--ink)}
+  border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.78);color:var(--ink)}
 .form input:focus{outline:0;border-color:var(--acc-2);box-shadow:0 0 0 4px rgba(249,115,22,.16)}
 .form .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:9px}
-.form small{color:var(--muted);font-size:.78rem;text-align:center}
+.form small{color:#475467;font-size:.78rem;text-align:center}
 .form .bad{color:var(--bad);font-size:.85rem;text-align:center}
 .issues.fade>.issue:last-child{-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 100%);mask-image:linear-gradient(180deg,#000 30%,transparent 100%)}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
