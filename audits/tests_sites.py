@@ -169,6 +169,17 @@ class SiteTests(TestCase):
         self.assertIn("/mfano/", Outreach.objects.get(lead=self.lead).body)
 
     def test_site_action_without_template_errors(self):
-        with self.assertRaises(pipeline_actions.ActionError):
-            pipeline_actions.apply(self.lead, "site_template")
+        with mock.patch.dict("os.environ", {"GROQ_API_KEY": ""}):
+            with self.assertRaises(pipeline_actions.ActionError):
+                pipeline_actions.apply(self.lead, "site_template")
         self.assertFalse(LeadSite.objects.filter(lead=self.lead).exists())
+
+    @mock.patch.dict("os.environ", {"GROQ_API_KEY": "k"})
+    def test_ai_action_runs_in_background(self):
+        with mock.patch("audits.pipeline_actions._in_background") as bg, \
+                self.captureOnCommitCallbacks(execute=True):
+            pipeline_actions.apply(self.lead, "site_ai")
+        bg.assert_called_once_with(pipeline_actions.remake_site, self.lead.pk, "ai")
+        with mock.patch("audits.engine.ai_notes._call", return_value=AI_PAGE):
+            site = pipeline_actions.remake_site(self.lead.pk, "ai")
+        self.assertEqual(site.source, LeadSite.Source.AI)

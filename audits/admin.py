@@ -40,13 +40,15 @@ class LeadAdmin(admin.ModelAdmin):
     def _make_sites(self, request, queryset, source):
         from . import pipeline_actions
         done, failed = 0, []
-        for lead in queryset[:20]:
+        for lead in queryset[:5 if source == "ai" else 20]:
             try:
                 pipeline_actions.apply(lead, f"site_{source}")
                 done += 1
             except pipeline_actions.ActionError as exc:
                 failed.append(f"{lead}: {exc}")
-        if done:
+        if done and source == "ai":
+            messages.success(request, f"AI inaandaa tovuti {done}. Ziangalie baada ya dakika moja.")
+        elif done:
             messages.success(request, f"Tovuti za mfano {done} zimetengenezwa.")
         for line in failed:
             messages.warning(request, line)
