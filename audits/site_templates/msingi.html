@@ -38,7 +38,13 @@
   .hero .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
   .map-card { background: #fff; color: var(--ink); border-radius: 22px; padding: 14px; box-shadow: 0 30px 60px rgba(0,0,0,.28); }
   .map-card iframe, .map-card .map-fake { width: 100%; height: 230px; border: 0; border-radius: 14px; display: block; }
-  .map-fake { background: linear-gradient(160deg, #e8eef6 0 40%, #dbe7d8 40% 55%, #e8eef6 55%); position: relative; }
+  .map-fake { position: relative; overflow: hidden; background-color: #e8eef6;
+              background-image: repeating-linear-gradient(60deg, transparent 0 34px, #dde5f0 34px 38px), repeating-linear-gradient(-30deg, transparent 0 46px, #dde5f0 46px 49px); }
+  .map-fake .road { position: absolute; background: #fff; box-shadow: 0 0 0 1px #d6deea; }
+  .map-fake .r1 { left: -10%; right: -10%; top: 58%; height: 14px; transform: rotate(-8deg); }
+  .map-fake .r2 { top: -10%; bottom: -10%; left: 56%; width: 11px; transform: rotate(6deg); background: #fde68a; }
+  .map-fake .park { position: absolute; left: 6%; bottom: 8%; width: 30%; height: 30%; border-radius: 40% 50% 30% 45%; background: #d4ead3; }
+  .map-fake .water { position: absolute; right: -6%; top: -12%; width: 40%; height: 46%; border-radius: 50%; background: #cfe3f5; }
   .map-fake::after { content: ""; position: absolute; left: 50%; top: 45%; width: 30px; height: 30px; background: #e53935; border-radius: 50% 50% 50% 0; transform: translate(-50%, -50%) rotate(-45deg); box-shadow: 0 0 0 8px rgba(229,57,53,.15); }
   .map-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 6px 4px; }
   .map-row h3 { font-size: 18px; }
@@ -100,8 +106,7 @@
       </div>
     </div>
     <div class="map-card" id="mahali">
-      <!--kama:ramani_embed--><iframe src="{{ramani_embed}}" title="Ramani" loading="lazy"></iframe><!--/kama-->
-      <!--bila:ramani_embed--><div class="map-fake"></div><!--/bila-->
+      <a class="map-fake" href="{{ramani_link}}" target="_blank" rel="noopener" aria-label="Fungua ramani"><span class="road r1"></span><span class="road r2"></span><span class="park"></span><span class="water"></span></a>
       <div class="map-row">
         <div><h3>Mahali tulipo</h3><span>{{anwani_au_mji}}</span></div>
         <a class="btn btn-a" href="{{ramani_link}}" target="_blank" rel="noopener">Njia</a>

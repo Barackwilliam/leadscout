@@ -27,6 +27,7 @@ logger = logging.getLogger(__name__)
 OVERPASS_URLS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
 ]
 USER_AGENT = "JamiiTek-LeadScout/1.0 (+https://www.jamiitek.com)"
 TIMEOUT = 60
@@ -43,7 +44,32 @@ CITY_BOXES = {
     "Mbeya": (-8.94, 33.41, -8.88, 33.50),
     "Morogoro": (-6.86, 37.63, -6.79, 37.70),
     "Tanga": (-5.11, 39.06, -5.04, 39.12),
+    # Added Dec 26 (William: "natarajia mfumo uniletee maelfu ya wateja").
+    "Iringa": (-7.81, 35.65, -7.73, 35.73),
+    "Tabora": (-5.06, 32.76, -4.98, 32.85),
+    "Kigoma": (-4.92, 29.59, -4.84, 29.68),
+    "Mtwara": (-10.31, 40.14, -10.24, 40.22),
+    "Lindi": (-10.03, 39.68, -9.97, 39.74),
+    "Musoma": (-1.53, 33.77, -1.46, 33.84),
+    "Bukoba": (-1.37, 31.78, -1.30, 31.84),
+    "Shinyanga": (-3.70, 33.38, -3.63, 33.46),
+    "Singida": (-4.85, 34.71, -4.78, 34.79),
+    "Songea": (-10.72, 35.61, -10.64, 35.69),
+    "Sumbawanga": (-8.00, 31.58, -7.92, 31.66),
+    "Geita": (-2.91, 32.19, -2.84, 32.27),
+    "Kahama": (-3.88, 32.56, -3.80, 32.64),
+    "Babati": (-4.24, 35.72, -4.18, 35.78),
+    "Njombe": (-9.37, 34.73, -9.30, 34.81),
+    "Kibaha": (-6.80, 38.88, -6.73, 38.96),
 }
+
+# Big cities are cut finer so no tile hits the result limit.
+GRID_FOR = {"Dar es Salaam": 6, "Arusha": 4, "Mwanza": 4, "Dodoma": 4, "Zanzibar": 4}
+
+# Only places with a way to reach them (or a site to check) are asked for, so
+# every answer is usable instead of mostly names with no contact.
+CONTACT_KEYS = ('[~"^(phone|contact:phone|mobile|contact:mobile|whatsapp|contact:whatsapp|'
+                'website|contact:website|url|email|contact:email)$"~"."]')
 
 # How many tiles each city box is cut into per side. Overpass returns results
 # in a fixed order, so one query over a whole city would hand back the same
@@ -102,12 +128,17 @@ class Place:
         return bool(self.website or self.phone or self.whatsapp or self.email)
 
 
+def grid_for(city: str) -> int:
+    return GRID_FOR.get(city, GRID)
+
+
 def tiles(city: str) -> List[tuple]:
     south, west, north, east = CITY_BOXES[city]
-    dy, dx = (north - south) / GRID, (east - west) / GRID
+    n = grid_for(city)
+    dy, dx = (north - south) / n, (east - west) / n
     out = []
-    for row in range(GRID):
-        for col in range(GRID):
+    for row in range(n):
+        for col in range(n):
             out.append((round(south + row * dy, 5), round(west + col * dx, 5),
                         round(south + (row + 1) * dy, 5), round(west + (col + 1) * dx, 5)))
     return out
@@ -118,10 +149,13 @@ def plan(cities: List[str], groups: List[str]) -> List[tuple]:
     steps = []
     known_cities = [c for c in cities if c in CITY_BOXES]
     known_groups = [g for g in groups if g in GROUPS]
-    for tile_index in range(GRID * GRID):
+    most = max((grid_for(c) ** 2 for c in known_cities), default=0)
+    for tile_index in range(most):
         for group in known_groups:
             for city in known_cities:
-                steps.append((city, group, tiles(city)[tile_index]))
+                city_tiles = tiles(city)
+                if tile_index < len(city_tiles):
+                    steps.append((city, group, city_tiles[tile_index]))
     return steps
 
 
@@ -129,7 +163,7 @@ def build_query(group: str, box: tuple, limit: int = MAX_RESULTS) -> str:
     bbox = ",".join(str(v) for v in box)
     return (
         f"[out:json][timeout:{TIMEOUT - 10}];"
-        f"nwr{GROUPS[group]}[\"name\"]({bbox});"
+        f"nwr{GROUPS[group]}[\"name\"]{CONTACT_KEYS}({bbox});"
         f"out center tags {limit};"
     )
 

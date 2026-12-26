@@ -232,3 +232,42 @@ class BuiltinFirstMigrationTests(TestCase):
         sb.refresh_from_db()
         self.assertEqual((sa.source, sa.html), ("builtin", ""))
         self.assertEqual(sb.source, "ai")
+
+
+class MoreLeadsTests(TestCase):
+    def test_new_cities_known(self):
+        from .engine import discovery
+        state = PipelineState.load()
+        self.assertEqual(len(state.city_list()), 25)
+        self.assertTrue(all(c in discovery.CITY_BOXES for c in state.city_list()))
+        self.assertEqual(state.discover_per_day, 300)
+        self.assertEqual(state.search_every_minutes, 5)
+
+    def test_migration_keeps_hand_edits(self):
+        import importlib
+        from django.apps import apps as global_apps
+        mig = importlib.import_module("audits.migrations.0009_more_leads")
+        state = PipelineState.load()
+        state.cities = mig.OLD_CITIES
+        state.discover_per_day = 40
+        state.search_every_minutes = 20     # changed by hand
+        state.save()
+        mig.raise_limits(global_apps, None)
+        state.refresh_from_db()
+        self.assertEqual(state.cities, mig.NEW_CITIES)
+        self.assertEqual(state.discover_per_day, 300)
+        self.assertEqual(state.search_every_minutes, 20)
+
+    def test_overview_shows_search_progress(self):
+        from . import pipeline_board
+        data = pipeline_board.overview()["pipeline"]
+        self.assertGreater(data["search_total"], 1000)
+        self.assertEqual(data["search_done"], 0)
+        self.assertIn("osm_leads", data)
+
+    @mock.patch.dict("os.environ", {"GROQ_API_KEY": ""})
+    def test_builtin_page_has_no_iframe(self):
+        site = sites.make_site(lead(), source="builtin")
+        page = self.client.get(f"/mfano/{site.pk}/").content.decode()
+        self.assertNotIn("<iframe", page)
+        self.assertIn('class="map-fake"', page)

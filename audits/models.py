@@ -338,19 +338,21 @@ class PipelineState(models.Model):
 
     enabled = models.BooleanField(default=True)
     cities = models.TextField(
-        default="Dar es Salaam,Arusha,Mwanza,Dodoma,Zanzibar,Moshi,Mbeya,Morogoro,Tanga",
+        default=("Dar es Salaam,Arusha,Mwanza,Dodoma,Zanzibar,Moshi,Mbeya,Morogoro,Tanga,"
+                 "Iringa,Tabora,Kigoma,Mtwara,Lindi,Musoma,Bukoba,Shinyanga,Singida,Songea,"
+                 "Sumbawanga,Geita,Kahama,Babati,Njombe,Kibaha"),
         help_text="Comma-separated. Must be cities the finder knows (see engine/discovery.py).",
     )
     groups = models.TextField(
         default="hotels,food,health,shops,offices,schools,trades",
         help_text="Comma-separated business groups to search.",
     )
-    discover_per_day = models.PositiveSmallIntegerField(default=40)
+    discover_per_day = models.PositiveSmallIntegerField(default=300)
     audits_per_step = models.PositiveSmallIntegerField(default=3)
     drafts_per_step = models.PositiveSmallIntegerField(default=5)
     step_every_minutes = models.PositiveSmallIntegerField(default=5)
     search_every_minutes = models.PositiveSmallIntegerField(
-        default=15, help_text="Minimum gap between OpenStreetMap searches (fair use).")
+        default=5, help_text="Minimum gap between OpenStreetMap searches (fair use).")
     skip_domains = models.TextField(
         default=DEFAULT_SKIP_DOMAINS, blank=True,
         help_text="Comma-separated. JamiiTek's own sites and clients: never audited "

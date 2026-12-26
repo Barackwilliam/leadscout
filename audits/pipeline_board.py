@@ -173,6 +173,8 @@ def overview(per_stage: int = 30) -> dict:
             "leads": [lead_card(x) for x in qs[:per_stage]],
         })
     state = PipelineState.load()
+    from .engine import discovery
+    total = len(discovery.plan(state.city_list(), state.group_list()))
     return {
         "stages": stages,
         "pipeline": {
@@ -186,6 +188,11 @@ def overview(per_stage: int = 30) -> dict:
             "last_step_summary": state.last_step_summary,
             "last_error": state.last_error,
             "running": bool(state.locked_until),
+            # How far the search has walked the map this round (one step = one
+            # kind of business in one part of one city).
+            "search_done": (state.cursor % total) if total else 0,
+            "search_total": total,
+            "osm_leads": Lead.objects.filter(source=Lead.Source.OSM).count(),
         },
         "attribution": "Business listings (c) OpenStreetMap contributors, ODbL.",
     }

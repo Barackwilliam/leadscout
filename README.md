@@ -411,3 +411,12 @@ site is made is set in the admin under *Pipeline settings → site source*:
 
 Remaking a site (admin action, or the Manage buttons) keeps the same link.
 Pages are served with a sandbox CSP and `noindex`.
+
+## How many leads
+
+Since Dec 26 the finder walks 25 cities (big ones cut into finer tiles), asks
+OpenStreetMap only for places with a phone, WhatsApp, email or website, and
+takes up to 300 new leads a day with one search every 5 minutes (backing off
+30 minutes when refused). One full round is about 2,000 searches, roughly a
+week. `/api/admin/pipeline/` reports `search_done`/`search_total` and
+`osm_leads`, which Manage shows.
