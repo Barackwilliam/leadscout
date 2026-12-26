@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free Website Scan — JamiiTek Scan</title>
-<meta name="description" content="Scan your website for free in a few seconds: speed, phones, Google, security and design. Get a score out of 100 and the problems costing you customers.">
-<meta name="theme-color" content="#0B1736">
+<title>Free website check-up — JamiiTek Scan</title>
+<meta name="description" content="Free website check-up: your score out of 100 in about 30 seconds, and the problems costing you customers.">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" href="{% static 'jt/img/logo-96.png' %}">
 <meta property="og:title" content="Scan your website for free — JamiiTek Scan">
 <meta property="og:description" content="Your website's score out of 100 in a few seconds.">
@@ -13,54 +13,91 @@
 <link rel="stylesheet" href="{% static 'jt/jt-nav.css' %}">
 {% include "web/_styles.html" %}
 <style>
+/* ---------- scan identity: white page, orange accent (studio is purple) ---------- */
+:root{--acc:#EA580C;--acc-2:#F97316;--acc-soft:#FFF3EB;--acc-line:#FED7BF;
+  --grad:linear-gradient(100deg,#FB923C 0%,#EA580C 100%);--bg:#FFFFFF}
+body{background:#fff}
+.btn.primary{color:#fff;background:var(--acc);box-shadow:0 8px 20px -10px rgba(234,88,12,.8)}
+.btn.primary:hover:not(:disabled){background:#C2410C;transform:translateY(-1px);box-shadow:0 12px 26px -12px rgba(234,88,12,.85)}
+.btn:focus-visible{outline-color:rgba(234,88,12,.4)}
+.hdr{background:rgba(255,255,255,.94);box-shadow:inset 0 -1px 0 #EDEFF3}
+.hdr.is-stuck{box-shadow:inset 0 -1px 0 #E5E8EE,0 10px 30px -20px rgba(15,23,42,.35)}
+.hdr .hdr__bar{background:var(--grad)}
+.hdr .brand{color:var(--ink)}
+.hdr .brand em{color:var(--acc)}
+.hdr .brand img{box-shadow:0 0 0 1px #EDEFF3}
+.hdr .nav{background:#F5F6F8;box-shadow:inset 0 0 0 1px #E9ECF1}
+.hdr .nav a{color:#5B6476}
+.hdr .nav a:hover,.hdr .nav a.is-on{color:var(--ink)}
+.hdr .nav__pill{background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.hdr .hdr__portal{color:#5B6476}
+.hdr .hdr__portal:hover{color:var(--ink);background:#F5F6F8}
+.hdr .btn--gold,.hdr .btn--gold:hover{color:#fff;background:var(--acc);box-shadow:none}
+.hdr .burger{background:#F5F6F8;box-shadow:inset 0 0 0 1px #E6E9EE}
+.hdr .burger i,.hdr .burger i::before,.hdr .burger i::after{background:var(--ink)}
+.hdr .hdr__studio{color:#5B21B6;background:#F3EEFF;box-shadow:inset 0 0 0 1px #E2D6FF}
+.hdr .hdr__studio:hover{color:#fff;background:#6D28D9}
+
 /* ---------- hero ---------- */
-.hero{position:relative;overflow:hidden;color:#fff;
-  background:radial-gradient(900px 420px at 88% -5%,rgba(245,166,35,.22),transparent 60%),
-             radial-gradient(700px 380px at -10% 10%,rgba(27,76,140,.7),transparent 60%),
-             linear-gradient(180deg,#0A2245 0%,#0B1A36 100%)}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-  background-size:44px 44px;mask-image:linear-gradient(180deg,#000 10%,transparent 85%);
-  -webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 85%)}
-.hero .wrap{position:relative;z-index:1;padding-top:96px;padding-bottom:84px}
-
-.hero-body{max-width:760px;margin:40px auto 0;text-align:center}
-.badge{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;
-  padding:6px 12px;border-radius:999px;background:rgba(245,166,35,.14);color:#FFD48A;
-  border:1px solid rgba(255,196,86,.32)}
-.badge i{width:7px;height:7px;border-radius:50%;background:#FFC456;box-shadow:0 0 0 4px rgba(255,196,86,.2)}
-h1{font-family:var(--head);font-size:clamp(2.1rem,6.4vw,3.6rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin-top:18px}
-h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{margin:18px auto 0;max-width:56ch;color:#C4D0EA;font-size:1.08rem}
-
-.scanbox{margin:34px auto 0;max-width:640px;background:#fff;border-radius:18px;padding:8px;
-  display:flex;gap:8px;box-shadow:0 24px 60px rgba(3,10,35,.45),0 0 0 1px rgba(255,255,255,.1)}
+.hero{padding:112px 0 40px;background:
+  radial-gradient(640px 320px at 85% 0%,rgba(249,115,22,.10),transparent 70%),#fff}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#9A3412;
+  background:var(--acc-soft);border:1px solid var(--acc-line);padding:5px 11px;border-radius:999px}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--acc-2)}
+h1{font-family:var(--head);font-size:clamp(2.2rem,5.6vw,3.5rem);line-height:1.05;letter-spacing:-.04em;
+  font-weight:800;margin-top:16px;color:var(--ink)}
+h1 span{color:var(--acc)}
+.lede{margin-top:14px;color:var(--muted);font-size:1.1rem;max-width:34ch}
+.scanbox{margin-top:26px;max-width:560px;background:#fff;border:1px solid #DDE2EA;border-radius:16px;padding:6px;
+  display:flex;gap:6px;box-shadow:0 18px 40px -24px rgba(15,23,42,.35)}
+.scanbox:focus-within{border-color:var(--acc-2);box-shadow:0 0 0 4px rgba(249,115,22,.14),0 18px 40px -24px rgba(15,23,42,.35)}
 .scanbox label{position:absolute;left:-9999px}
-.scanbox input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:1.05rem;color:var(--ink);
-  padding:14px 14px;border-radius:12px;background:transparent}
-.scanbox input::placeholder{color:#94A0B8}
-.scanbox button{flex:none}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
-.chips span{font-size:.82rem;color:#D5DEF2;padding:6px 11px;border-radius:999px;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
-.note{margin-top:14px;font-size:.82rem;color:#9FB0D3}
-.err{margin:18px auto 0;max-width:640px;background:#FFF1F0;color:#9F1D12;border:1px solid #FACBC6;
-  border-radius:12px;padding:12px 14px;font-size:.94rem;text-align:left}
+.scanbox input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:1.03rem;color:var(--ink);
+  padding:13px 12px;border-radius:11px;background:transparent}
+.scanbox input::placeholder{color:#98A2B3}
+.scanbox button{flex:none;border-radius:11px}
+.note{margin-top:12px;font-size:.84rem;color:#7A8499;display:flex;gap:6px;align-items:center}
+.note svg{color:var(--ok);flex:none}
+.err{margin-top:14px;max-width:560px;background:#FFF1F0;color:#9F1D12;border:1px solid #FACBC6;
+  border-radius:12px;padding:12px 14px;font-size:.94rem}
+
+/* example result shown before a scan */
+.demo{background:#fff;border:1px solid #E6E9EF;border-radius:20px;padding:22px;
+  box-shadow:0 30px 60px -36px rgba(15,23,42,.35)}
+.demo-top{display:flex;align-items:center;gap:16px}
+.mini-ring{position:relative;width:76px;height:76px;flex:none}
+.mini-ring svg{transform:rotate(-90deg)}
+.mini-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--head);font-size:1.45rem;letter-spacing:-.03em}
+.demo .tag{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#98A2B3}
+.demo .dom{font-weight:650;margin-top:2px}
+.demo .cnt{font-size:.85rem;color:var(--muted)}
+.demo ul{list-style:none;margin-top:16px;display:grid;gap:8px}
+.demo li{display:flex;align-items:center;gap:10px;font-size:.92rem;padding:10px 12px;border-radius:12px;background:#F8F9FB}
+.demo li i{width:8px;height:8px;border-radius:50%;flex:none}
+.demo .lk{background:none;border:1px dashed #E1E5EC;color:var(--muted);font-size:.86rem}
+.demo .lk svg{color:var(--acc);flex:none}
+.hdr .hdr__portal{white-space:nowrap}
+
+/* three short steps */
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:44px}
+.steps3 div{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #EDEFF3;border-radius:14px;font-size:.93rem;color:var(--ink-2,#344054)}
+.steps3 b{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--acc-soft);
+  color:var(--acc);font-family:var(--head);font-size:.9rem}
 
 /* ---------- progress ---------- */
-.progress{max-width:640px;margin:22px auto 0;text-align:left;color:#DCE5F7;font-size:.92rem;
+.progress{max-width:560px;margin:20px 0 0;text-align:left;color:var(--muted);font-size:.92rem;
   display:grid;gap:8px}
 .progress div{display:flex;align-items:center;gap:10px;opacity:.35;transition:opacity .25s}
 .progress div.on,.progress div.done{opacity:1}
 .progress div::before{content:"";width:16px;height:16px;border-radius:50%;flex:none;
-  border:2px solid rgba(255,255,255,.35)}
-.progress div.on::before{border-color:#FFC456;border-top-color:transparent;animation:spin .7s linear infinite}
-.progress div.done::before{background:#FFC456;border-color:#FFC456;animation:none}
+  border:2px solid #D5DAE3}
+.progress div.on::before{border-color:var(--acc-2);border-top-color:transparent;animation:spin .7s linear infinite}
+.progress div.done::before{background:var(--acc-2);border-color:var(--acc-2);animation:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- report ---------- */
-.report{margin-top:-52px;position:relative;z-index:2}
+.report{margin-top:8px;position:relative;z-index:2}
 .card{background:#fff;border-radius:20px;border:1px solid var(--line);
   box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px rgba(16,24,40,.07)}
 .summary-card{display:grid;grid-template-columns:auto 1fr;gap:28px;padding:28px;align-items:center}
@@ -94,7 +131,7 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
   border-radius:7px;height:fit-content;white-space:nowrap}
 .issue h3{font-size:.98rem;font-weight:650;line-height:1.35}
 .issue p{font-size:.9rem;color:var(--muted);margin-top:4px}
-.issue .fix{margin-top:8px;font-size:.88rem;color:#0F3D36;background:#E7F7F4;border-radius:9px;padding:8px 10px}
+.issue .fix{margin-top:8px;font-size:.88rem;color:#7C2D12;background:var(--acc-soft);border-radius:9px;padding:8px 10px}
 .issue .fix b{font-weight:700}
 
 .locked{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
@@ -104,43 +141,27 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
   background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.96) 35%)}
 .gate-in{width:100%;max-width:460px;text-align:center}
 .lock{width:44px;height:44px;margin:0 auto;border-radius:12px;display:grid;place-items:center;
-  background:var(--grad);color:#2A1702}
+  background:var(--acc-soft);color:var(--acc)}
 .gate h3{font-family:var(--head);margin-top:10px;font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
 .gate p{color:var(--muted);font-size:.9rem;margin-top:4px}
 .form{display:grid;gap:9px;margin-top:14px;text-align:left}
 .form input{width:100%;font:inherit;font-size:.98rem;padding:12px 13px;border-radius:11px;
   border:1px solid #D5DCE7;background:#fff;color:var(--ink)}
-.form input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(245,166,35,.2)}
+.form input:focus{outline:0;border-color:var(--acc-2);box-shadow:0 0 0 4px rgba(249,115,22,.16)}
 .form .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .form small{color:var(--muted);font-size:.78rem;text-align:center}
 .form .bad{color:var(--bad);font-size:.85rem;text-align:center}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 
-.aisum{margin-top:12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#EEF4FC,#FFF7E8);
-  border:1px solid #D9E5F6;font-size:.98rem;line-height:1.65}
+.aisum{margin-top:12px;padding:16px;border-radius:14px;background:#FFFAF6;
+  border:1px solid var(--acc-line);font-size:.98rem;line-height:1.65}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
   padding:24px 28px;border-top:1px solid var(--line);background:#FAFBFD;border-radius:0 0 20px 20px}
 .cta h2{font-family:var(--head);font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
 .cta p{color:var(--muted);font-size:.9rem}
 .cta .acts{display:flex;gap:10px;flex-wrap:wrap}
 
-/* ---------- static sections ---------- */
-.areas{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}
-.area{padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-.area .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#FFF3DC;color:#B26A00}
-.area h3{font-size:.98rem;margin-top:12px}
-.area p{font-size:.86rem;color:var(--muted);margin-top:4px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;counter-reset:s}
-.step{padding:20px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;
-  border-radius:9px;background:var(--navy);color:#FFC456;font-weight:800;font-size:.9rem;font-family:var(--head)}
-.step h3{font-size:1rem;margin-top:12px}
-.step p{font-size:.9rem;color:var(--muted);margin-top:4px}
-.block{padding:64px 0 8px}
-.block h2.big{font-family:var(--head);font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.03em;font-weight:800;text-align:center}
-.block .sub{text-align:center;color:var(--muted);margin-top:6px}
-
-.slim{margin-top:64px;padding:22px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+.slim{margin-top:56px;padding:22px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
 .slim .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .slim a{color:var(--muted)}
 
@@ -149,12 +170,12 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-@media (max-width:860px){
-  .areas{grid-template-columns:repeat(2,1fr)}
-  .steps{grid-template-columns:1fr}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .steps3{grid-template-columns:1fr;margin-top:28px}
 }
 @media (max-width:620px){
-  .hero-body{margin-top:40px}
+  .hero{padding-top:100px}
   .scanbox{flex-direction:column}
   .scanbox button{width:100%}
   .summary-card{grid-template-columns:1fr;justify-items:center;text-align:center;padding:22px}
@@ -167,7 +188,7 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
   .ghosts{display:none}
 }
 @media print{
-  .hdr,.side,.scrim,.hero,.block,.slim,.gate,.cta .acts,.no-print{display:none!important}
+  .hdr,.side,.scrim,.hero,.slim,.gate,.cta .acts,.no-print{display:none!important}
   .report{margin-top:0}
   .card{box-shadow:none;border:0}
   body{background:#fff}
@@ -179,31 +200,55 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
 
 <section class="hero">
   <div class="wrap">
-    <div class="hero-body">
-      <span class="badge"><i></i>Free · Results in seconds</span>
-      <h1>Is your website <span>losing you customers?</span></h1>
-      <p class="lede">Enter your web address. We scan it the way a customer sees it: speed, phones, Google, security and design. You get a score out of 100.</p>
+    <div class="hero-grid">
+      <div>
+        <span class="kicker"><i></i>Free · No sign-up</span>
+        <h1>Free website <span>check&#8209;up</span></h1>
+        <p class="lede">Your score out of 100 in about 30 seconds.</p>
 
-      <form class="scanbox" id="scanform" novalidate>
-        <label for="url">Website address</label>
-        <input id="url" name="url" type="text" inputmode="url" autocomplete="url"
-               placeholder="e.g. yourbusiness.co.tz" spellcheck="false" autocapitalize="off" required>
-        <input id="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
-        <button class="btn primary lg" id="run" type="submit">Scan now</button>
-      </form>
-      <div class="err" id="err" role="alert" hidden></div>
+        <form class="scanbox" id="scanform" novalidate>
+          <label for="url">Website address</label>
+          <input id="url" name="url" type="text" inputmode="url" autocomplete="url"
+                 placeholder="yourbusiness.co.tz" spellcheck="false" autocapitalize="off" required>
+          <input id="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
+          <button class="btn primary lg" id="run" type="submit">Scan my website</button>
+        </form>
+        <div class="err" id="err" role="alert" hidden></div>
 
-      <div class="progress" id="progress" hidden aria-live="polite">
-        <div>Opening your website</div>
-        <div>Scanning how it looks on phones</div>
-        <div>Measuring speed and page weight</div>
-        <div>Looking at Google and security</div>
+        <div class="progress" id="progress" hidden aria-live="polite">
+          <div>Opening your website</div>
+          <div>Checking how it looks on phones</div>
+          <div>Measuring speed</div>
+          <div>Looking at Google and security</div>
+        </div>
+        <p class="note" id="chips"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>We only read your public page. Nothing on your site changes.</p>
       </div>
 
-      <div class="chips" id="chips">
-        <span>Speed</span><span>Phones</span><span>Google (SEO)</span><span>Security</span><span>Design</span>
+      <div class="demo" id="demo" aria-label="Example result">
+        <div class="demo-top">
+          <div class="mini-ring" aria-hidden="true">
+            <svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="31" fill="none" stroke="#F1F3F6" stroke-width="8"/><circle cx="38" cy="38" r="31" fill="none" stroke="#F97316" stroke-width="8" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="54.5"/></svg>
+            <b>72</b>
+          </div>
+          <div>
+            <div class="tag">Example result</div>
+            <div class="dom">yourbusiness.co.tz</div>
+            <div class="cnt">7 problems found</div>
+          </div>
+        </div>
+        <ul>
+          <li><i style="background:var(--bad)"></i>Slow to open on phones</li>
+          <li><i style="background:var(--mid)"></i>Hard to find on Google</li>
+          <li><i style="background:var(--mid)"></i>No WhatsApp button</li>
+          <li class="lk"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>4 more in the full report</li>
+        </ul>
       </div>
-      <p class="note">We change nothing on your website. We read the page like any visitor.</p>
+    </div>
+
+    <div class="steps3">
+      <div><b>1</b>Enter your website</div>
+      <div><b>2</b>See your free score</div>
+      <div><b>3</b>Unlock the full report</div>
     </div>
   </div>
 </section>
@@ -275,26 +320,6 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
       </div>
     </section>
 
-    <section class="block">
-      <h2 class="big">What we scan</h2>
-      <p class="sub">Five areas that decide whether a visitor becomes a customer.</p>
-      <div class="areas">
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Phones</h3><p>Most customers browse on a phone. We scan whether your site reads well there.</p></div>
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Speed</h3><p>A heavy page makes people leave before it even opens.</p></div>
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Google (SEO)</h3><p>If Google can't read your site, customers won't find it.</p></div>
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/></svg></div><h3>Security</h3><p>A valid HTTPS certificate and clear contact details build trust.</p></div>
-        <div class="area"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></svg></div><h3>Design</h3><p>An outdated site makes customers think the business has closed.</p></div>
-      </div>
-    </section>
-
-    <section class="block">
-      <h2 class="big">How it works</h2>
-      <div class="steps">
-        <div class="step"><h3>Enter your address</h3><p>Type your website address, for example yourbusiness.co.tz.</p></div>
-        <div class="step"><h3>Get a free score</h3><p>In a few seconds you see a score out of 100 and the top problems.</p></div>
-        <div class="step"><h3>Unlock the full report</h3><p>Leave your name and WhatsApp or email to see every problem and how to fix it.</p></div>
-      </div>
-    </section>
   </div>
 </main>
 
@@ -430,10 +455,11 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
     post("/scan/run/", {url: url, company: $("company").value}).then(function (r) {
       if (!r.ok) { showErr(err, r.data.error || "The scan didn't go through. Please try again."); return; }
       render(r.data);
+      $("demo").hidden = true;
       $("report").scrollIntoView({behavior: "smooth", block: "start"});
     }).catch(function () {
       showErr(err, "Couldn't reach the scanner. Check your connection and try again.");
-    }).then(function () { btn.disabled = false; btn.textContent = "Scan now"; progress(false); });
+    }).then(function () { btn.disabled = false; btn.textContent = "Scan my website"; progress(false); });
   });
 
   $("unlockform").addEventListener("submit", function (e) {
@@ -455,7 +481,7 @@ h1 span{background:linear-gradient(100deg,#FFB627,#F5A623 45%,#FF7A3D);-webkit-b
 
   $("print").addEventListener("click", function () { window.print(); });
   $("again").addEventListener("click", function () {
-    $("report").hidden = true; $("url").value = ""; window.scrollTo({top: 0, behavior: "smooth"}); $("url").focus();
+    $("report").hidden = true; $("demo").hidden = false; $("url").value = ""; window.scrollTo({top: 0, behavior: "smooth"}); $("url").focus();
   });
 })();
 </script>

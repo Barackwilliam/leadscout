@@ -43,7 +43,7 @@ class HomePageTests(TestCase):
         self.assertIn("Server-Timing", res.headers)
         html = res.content.decode()
         self.assertNotIn("fonts.googleapis.com", html)
-        self.assertIn("Scan now", html)
+        self.assertIn("Scan my website", html)
         self.assertNotIn('class="ft"', html)  # big JamiiTek footer removed
         self.assertIn('class="slim"', html)
         self.assertIn('href="https://studio.jamiitek.co.tz/"', html)  # Studio button
