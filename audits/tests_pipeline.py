@@ -284,3 +284,104 @@ class GroqFallbackTests(TestCase):
         second = post.call_args_list[1].kwargs["json"]
         self.assertEqual(second["model"], ai_notes.FALLBACK_MODEL)
         self.assertEqual(second["reasoning_effort"], "low")
+
+
+class FixesAfterFirstRunTests(TestCase):
+    """Dec 26 2026: duplicates, Overpass 429 and JamiiTek's own sites."""
+
+    def setUp(self):
+        self.state = PipelineState.load()
+
+    def _payload(self, *elements):
+        return {"elements": list(elements)}
+
+    @mock.patch.object(discovery, "search")
+    def test_same_business_mapped_twice_is_one_lead(self, search):
+        twice = self._payload(
+            {"type": "node", "id": 11, "tags": {"name": "Liary's Bar And Guest House",
+                                                 "amenity": "bar", "phone": "0718078846"}},
+            {"type": "way", "id": 12, "tags": {"name": "Liary's Bar and Guest House",
+                                                "amenity": "bar", "phone": "0718078846",
+                                                "email": "liary@example.com"}},
+        )
+        search.return_value = discovery.parse(twice, group="food", city="Mbeya")
+        self.assertEqual(lead_pipeline.find(self.state), 1)
+        lead = Lead.objects.get()
+        self.assertEqual(lead.email, "liary@example.com")   # contact copied, not a new lead
+
+    @mock.patch.object(discovery, "search", side_effect=discovery.DiscoveryError("HTTP 429"))
+    def test_refused_search_backs_off_and_retries_same_tile(self, search):
+        cursor = self.state.cursor
+        with self.assertRaises(discovery.DiscoveryError):
+            lead_pipeline.find(self.state)
+        self.state.refresh_from_db()
+        self.assertEqual(self.state.cursor, cursor)
+        self.assertIsNotNone(self.state.next_search_at)
+        self.assertEqual(lead_pipeline.find(self.state), 0)   # paused, no new request
+        self.assertEqual(search.call_count, 1)
+
+    @mock.patch.object(discovery, "search")
+    def test_searches_are_spaced_out(self, search):
+        search.return_value = []
+        lead_pipeline.find(self.state)
+        lead_pipeline.find(self.state)
+        self.assertEqual(search.call_count, 1)
+
+    def test_skip_list_matches_subdomains(self):
+        self.assertTrue(self.state.is_skipped("https://www.sakinah.co.tz/"))
+        self.assertTrue(self.state.is_skipped("https://admin.jamiitek.com/x"))
+        self.assertFalse(self.state.is_skipped("https://notjamiitek.com/"))
+
+    @mock.patch.object(discovery, "search")
+    def test_client_sites_are_not_stored(self, search):
+        search.return_value = discovery.parse(self._payload(
+            {"type": "node", "id": 21, "tags": {"name": "Sakinah", "office": "company",
+                                                 "website": "https://sakinah.co.tz"}}),
+            group="offices", city="Dar es Salaam")
+        self.assertEqual(lead_pipeline.find(self.state), 0)
+
+    @override_settings(GROQ_API_KEY="")
+    def test_client_site_never_drafted(self):
+        lead = Lead.objects.create(website="https://www.zanzibarafterdark.com/", business_name="ZAD",
+                                   status=Lead.Status.AUDITED, opportunity=90, email="a@example.com")
+        self.assertEqual(lead_pipeline.draft(self.state), 0)
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, Lead.Status.REJECTED)
+        self.assertFalse(lead.outreach.exists())
+
+    def test_low_value_checked_sites_sit_under_closed(self):
+        from . import pipeline_board
+        Lead.objects.create(website="https://fine.co.tz", business_name="Fine",
+                            status=Lead.Status.AUDITED, opportunity=10)
+        Lead.objects.create(business_name="Hot", status=Lead.Status.AUDITED, opportunity=80)
+        stages = {s["key"]: s for s in pipeline_board.overview()["stages"]}
+        self.assertEqual(stages["report"]["count"], 1)
+        self.assertEqual(stages["closed"]["count"], 1)
+        self.assertEqual(stages["closed"]["leads"][0]["stage"], "closed")
+
+
+class CleanupMigrationTests(TestCase):
+    def test_cleanup_merges_duplicates_and_closes_client_sites(self):
+        import importlib
+        from django.apps import apps as global_apps
+        mod = importlib.import_module("audits.migrations.0005_clean_duplicates_and_own_sites")
+        keep = Lead.objects.create(business_name="Liary's Bar", city="Mbeya", source="osm",
+                                   osm_ref="node/1", status=Lead.Status.DRAFTED, phone="0718078846")
+        dup = Lead.objects.create(business_name="Liary's  Bar", city="Mbeya", source="osm",
+                                  osm_ref="node/2", status=Lead.Status.DRAFTED,
+                                  email="liary@example.com")
+        Outreach.objects.create(lead=keep, channel="whatsapp", body="x", to_address="255718078846")
+        Outreach.objects.create(lead=dup, channel="email", body="x", to_address="liary@example.com")
+        sent_dup = Lead.objects.create(business_name="Liary's Bar", city="Mbeya", source="osm",
+                                       osm_ref="node/3", status=Lead.Status.CONTACTED)
+        Outreach.objects.create(lead=sent_dup, channel="whatsapp", body="x", status="sent")
+        client = Lead.objects.create(website="https://sakinah.co.tz/", business_name="Sakinah",
+                                     status=Lead.Status.AUDITED, opportunity=12)
+        mod.clean(global_apps, None)
+        keep.refresh_from_db(); dup.refresh_from_db(); sent_dup.refresh_from_db(); client.refresh_from_db()
+        self.assertEqual(keep.status, Lead.Status.DRAFTED)
+        self.assertEqual(keep.email, "liary@example.com")
+        self.assertEqual(dup.status, Lead.Status.REJECTED)
+        self.assertFalse(dup.outreach.exists())
+        self.assertEqual(sent_dup.status, Lead.Status.CONTACTED)     # already messaged: untouched
+        self.assertEqual(client.status, Lead.Status.REJECTED)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from django.conf import settings
-from django.db.models import Count, Prefetch
+from django.db.models import Prefetch, Q
 
 from . import outreach as drafts
 from .models import Lead, Outreach, PipelineState
@@ -82,7 +82,8 @@ def lead_card(lead: Lead) -> dict:
         "opportunity": lead.opportunity,
         "status": lead.status,
         "status_sw": STATUS_SW.get(lead.status, lead.status),
-        "stage": STAGE_OF.get(lead.status, "closed"),
+        "stage": ("closed" if lead.status in REPORT_STATUSES and (lead.opportunity or 0) < LOW
+                  and lead.opportunity is not None else STAGE_OF.get(lead.status, "closed")),
         "source": lead.source,
         "note": lead.pipeline_note,
         "opted_out": lead.opted_out,
@@ -136,11 +137,25 @@ def _with_related(qs):
     ).select_related("poster")
 
 
+# Checked sites that are fine, or not worth a message, sit under "closed".
+LOW = 45
+REPORT_STATUSES = [Lead.Status.AUDITED, Lead.Status.PREVIEW_READY]
+
+
+def _stage_filter(key, statuses):
+    q = Q(status__in=statuses)
+    if key == "report":
+        q &= Q(opportunity__gte=LOW) | Q(opportunity__isnull=True)
+    elif key == "closed":
+        q |= Q(status__in=REPORT_STATUSES, opportunity__lt=LOW)
+    return q
+
+
 def overview(per_stage: int = 30) -> dict:
-    counts = dict(Lead.objects.values_list("status").annotate(n=Count("id")))
     stages = []
     for key, label, statuses in STAGES:
-        qs = _with_related(Lead.objects.filter(status__in=statuses))
+        base = Lead.objects.filter(_stage_filter(key, statuses))
+        qs = _with_related(base)
         if key == "closed":
             qs = qs.order_by("-updated_at")
         else:
@@ -148,7 +163,7 @@ def overview(per_stage: int = 30) -> dict:
         stages.append({
             "key": key,
             "label": label,
-            "count": sum(counts.get(s, 0) for s in statuses),
+            "count": base.count(),
             "leads": [lead_card(x) for x in qs[:per_stage]],
         })
     state = PipelineState.load()
@@ -161,6 +176,7 @@ def overview(per_stage: int = 30) -> dict:
             "discover_per_day": state.discover_per_day,
             "discovered_today": state.discovered_today,
             "last_step_at": _iso(state.last_step_at),
+            "next_search_at": _iso(state.next_search_at),
             "last_step_summary": state.last_step_summary,
             "last_error": state.last_error,
             "running": bool(state.locked_until),

@@ -21,6 +21,7 @@ single ping still moves every lead forward:
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from datetime import timedelta
@@ -87,11 +88,38 @@ def _no_site_opportunity(place) -> int:
     return 40
 
 
+BACKOFF = timedelta(minutes=30)
+DUPLICATE_NOTE = "Nakala ya lead nyingine"
+SKIPPED_NOTE = "Tovuti ya JamiiTek au mteja wetu"
+
+
+def name_key(name: str) -> str:
+    """Business name reduced to letters and digits, for spotting the same
+    place mapped twice (a building and a point inside it, for example)."""
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
+
+def find_duplicate(name: str, city: str, exclude_pk=None):
+    key = name_key(name)
+    if not key:
+        return None
+    qs = Lead.objects.filter(city__iexact=city, source=Lead.Source.OSM)
+    if exclude_pk:
+        qs = qs.exclude(pk=exclude_pk)
+    for lead in qs.only("id", "business_name").iterator():
+        if name_key(lead.business_name) == key:
+            return lead
+    return None
+
+
 def find(state: PipelineState) -> int:
     """One OpenStreetMap search. Returns how many new leads were stored."""
     room = state.discover_per_day - state.discovered_today
     if room <= 0:
         return 0
+    now = timezone.now()
+    if state.next_search_at and state.next_search_at > now:
+        return 0            # fair use: space searches out, and back off when refused
     waiting = Lead.objects.filter(status=Lead.Status.DISCOVERED).exclude(website="").count()
     if waiting >= 15:
         return 0            # let the checks catch up first
@@ -100,19 +128,34 @@ def find(state: PipelineState) -> int:
     if not steps:
         return 0
     city, group, box = steps[state.cursor % len(steps)]
-    state.cursor = (state.cursor + 1) % len(steps)
-    state.save(update_fields=["cursor"])
 
-    places = discovery.search(city, group, box)
+    try:
+        places = discovery.search(city, group, box)
+    except discovery.DiscoveryError as exc:
+        # Refused or busy: wait before asking again, and retry the same tile.
+        state.next_search_at = now + BACKOFF
+        state.save(update_fields=["next_search_at"])
+        raise exc
+
+    state.cursor = (state.cursor + 1) % len(steps)
+    state.next_search_at = now + timedelta(minutes=max(1, state.search_every_minutes))
+    state.save(update_fields=["cursor", "next_search_at"])
+
     added = 0
     for place in places:
         if added >= room:
             break
         if not place.contactable:
             continue
+        if place.website and state.is_skipped(place.website):
+            continue
         if Lead.objects.filter(osm_ref=place.osm_ref).exists():
             continue
         if place.website and Lead.objects.filter(website=place.website).exists():
+            continue
+        twin = find_duplicate(place.name, place.city)
+        if twin is not None:
+            _merge_contacts(twin, place)
             continue
         lead = Lead(
             business_name=place.name, website=place.website, industry=place.group,
@@ -133,6 +176,23 @@ def find(state: PipelineState) -> int:
         state.discovered_today += added
         state.save(update_fields=["discovered_today"])
     return added
+
+
+def _merge_contacts(lead: Lead, place):
+    """Fill contact details the first listing lacked from a second listing of
+    the same business. Never overwrites."""
+    changed = []
+    if not lead.phone and place.phone:
+        lead.phone, changed = place.phone, changed + ["phone"]
+    wa = discovery.tz_mobile(place.whatsapp)
+    if not lead.whatsapp and wa:
+        lead.whatsapp, changed = wa, changed + ["whatsapp"]
+    if not lead.email and place.email:
+        lead.email, changed = place.email, changed + ["email"]
+    if not lead.website and place.website:
+        lead.website, changed = place.website, changed + ["website"]
+    if changed:
+        lead.save(update_fields=changed + ["updated_at"])
 
 
 def _fill_contacts_from_site(lead: Lead):
@@ -156,6 +216,11 @@ def check(state: PipelineState) -> int:
     leads = list(Lead.objects.filter(status=Lead.Status.DISCOVERED, audits__isnull=True)
                  .exclude(website="").order_by("created_at")[:state.audits_per_step])
     for lead in leads:
+        if state.is_skipped(lead.website):
+            lead.status = Lead.Status.REJECTED
+            lead.pipeline_note = SKIPPED_NOTE
+            lead.save(update_fields=["status", "pipeline_note", "updated_at"])
+            continue
         report = engine.run(
             lead.website, depth=engine.STANDARD, business_name=lead.business_name,
             psi_key=getattr(settings, "PAGESPEED_API_KEY", ""),
@@ -190,6 +255,11 @@ def draft(state: PipelineState) -> int:
              .order_by("-opportunity", "created_at")[:state.drafts_per_step])
     made = 0
     for lead in leads:
+        if lead.website and state.is_skipped(lead.website):
+            lead.status = Lead.Status.REJECTED
+            lead.pipeline_note = SKIPPED_NOTE
+            lead.save(update_fields=["status", "pipeline_note", "updated_at"])
+            continue
         new = outreach.make_drafts(lead)
         if new:
             made += len(new)
