@@ -62,3 +62,36 @@ class TemplatesApiTests(TestCase):
         r = self.client.post("/api/admin/templates/", {"name": "X"}, **H)
         self.assertIn("zip", r.json()["error"])
         self.assertFalse(SiteTemplate.objects.exists())
+
+
+@override_settings(JAMIITEK_ADMIN_KEY=KEY, PUBLIC_BASE_URL="https://scan.example")
+class LeadOwnSiteTests(TestCase):
+    """William, Dec 27: code made for one business goes on its sample site."""
+
+    def test_upload_for_one_lead_only(self):
+        lead = Lead.objects.create(business_name="Liary's Bar", phone="0718078846",
+                                   industry="food", status="audited", opportunity=80)
+        other = Lead.objects.create(business_name="Other Bar", phone="0718000002", industry="food")
+        r = self.client.post(f"/api/admin/leads/{lead.pk}/site/",
+                             {"zip": upload({"index.html": "<h1>{{jina}} maalum</h1>"})}, **H)
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertTrue(r.json()["site_own"])
+        site = LeadSite.objects.get(lead=lead)
+        self.assertFalse(site.template.active)
+        page = self.client.get(f"/mfano/{site.pk}/")
+        self.assertContains(page, "Bar maalum")
+        # Not offered to anyone else, not listed with the shared templates.
+        from . import sites
+        self.assertIsNone(sites.choose_template(other))
+        self.assertEqual(self.client.get("/api/admin/templates/", **H).json()["templates"], [])
+        # A second upload replaces the code and keeps the same link.
+        self.client.post(f"/api/admin/leads/{lead.pk}/site/",
+                         {"zip": upload({"index.html": "<h1>toleo 2</h1>"})}, **H)
+        self.assertEqual(LeadSite.objects.get(lead=lead).pk, site.pk)
+        self.assertEqual(SiteTemplate.objects.count(), 1)
+        self.assertContains(self.client.get(f"/mfano/{site.pk}/"), "toleo 2")
+
+    def test_needs_zip(self):
+        lead = Lead.objects.create(business_name="A", phone="0718000001")
+        r = self.client.post(f"/api/admin/leads/{lead.pk}/site/", {}, **H)
+        self.assertEqual(r.status_code, 400)

@@ -67,6 +67,16 @@ def poster_url(lead: Lead) -> str:
     return f"{base_url()}/pitch/{poster.pk}.jpg" if poster else ""
 
 
+def _site_own(lead: Lead) -> bool:
+    """Is the sample site code William uploaded for this business only?"""
+    from .sites import OWN_NOTE
+    try:
+        template = lead.site.template
+    except Exception:
+        return False
+    return bool(template and template.note.startswith(OWN_NOTE))
+
+
 def _site_url(lead: Lead) -> str:
     from .sites import site_url
     return site_url(lead)
@@ -95,6 +105,7 @@ def lead_card(lead: Lead) -> dict:
         "messages": [message_dict(m) for m in lead.outreach.all()],
         "poster_url": poster_url(lead),
         "site_url": _site_url(lead),
+        "site_own": _site_own(lead),
         "updated_at": _iso(lead.updated_at),
     }
 
@@ -140,7 +151,7 @@ def lead_report(lead: Lead) -> dict:
 def _with_related(qs):
     return qs.prefetch_related(
         Prefetch("outreach", queryset=Outreach.objects.order_by("channel")),
-    ).select_related("poster", "site")
+    ).select_related("poster", "site", "site__template")
 
 
 # Checked sites that are fine, or not worth a message, sit under "closed".

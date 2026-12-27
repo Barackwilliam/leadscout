@@ -81,3 +81,13 @@ class ReadabilityTests(TestCase):
         lead.refresh_from_db()
         self.assertEqual(lead.status, Lead.Status.REJECTED)
         self.assertIn("ilizuia", lead.pipeline_note)
+
+
+class MobileTwinTests(TestCase):
+    def test_desktop_page_pointing_phones_to_mobile_site_is_built_for_phones(self):
+        html = ("<html><head><title>YouTube</title><link rel='alternate' "
+                "media='only screen and (max-width: 640px)' href='https://m.youtube.com/'>"
+                "</head><body>" + "<p>Video za kila aina hapa.</p>" * 40 + "</body></html>")
+        with mock.patch.object(pipeline, "fetch", return_value=fr(html)):
+            report = pipeline.run("youtube.com")
+        self.assertNotIn("no_viewport", {f.code for f in report.findings})

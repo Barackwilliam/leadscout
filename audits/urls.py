@@ -27,6 +27,8 @@ urlpatterns = [
     path("api/admin/leads/<uuid:lead_id>/", pipeline_api.lead_report, name="admin-lead"),
     path("api/admin/leads/<uuid:lead_id>/action/", pipeline_api.lead_action,
          name="admin-lead-action"),
+    path("api/admin/leads/<uuid:lead_id>/site/", templates_api.lead_site_upload,
+         name="admin-lead-site"),
     path("api/admin/templates/", templates_api.templates, name="admin-templates"),
     path("api/admin/templates/<uuid:template_id>/", templates_api.template_change,
          name="admin-template"),
