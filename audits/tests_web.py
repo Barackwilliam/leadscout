@@ -84,7 +84,7 @@ class ScanTests(TestCase):
         self.assertEqual(data["locked_count"], 6 - FREE_ISSUES)
         self.assertEqual(data["issues"][0]["title"], "Issue 4")  # critical first
         for item in data["issues"]:
-            self.assertEqual(set(item), {"severity", "title"})
+            self.assertEqual(set(item), {"code", "severity", "title"})
         body = res.content.decode()
         for secret in ("Fix ", "Detail ", "SECRET DRAFT", "opportunity", "summary"):
             self.assertNotIn(secret, body)

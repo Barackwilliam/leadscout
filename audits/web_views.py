@@ -26,10 +26,11 @@ import re
 from datetime import timedelta
 
 from django.conf import settings
+from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.http import JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import cache_control
@@ -37,10 +38,11 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_POST, require_safe
 
+from . import evidence_jobs
 from .engine import ai_notes
 from .engine.heuristics import Finding
 from .engine.scorer import score as score_findings
-from .models import Audit, Contact, Lead
+from .models import Audit, Contact, Evidence, Lead
 from .services import client_ip, rate_limit_ok, recent_audit, run_and_store
 
 logger = logging.getLogger(__name__)
@@ -57,6 +59,12 @@ UNLOCK_WINDOW = timedelta(hours=24)
 UNLOCK_LIMIT_PER_HOUR = getattr(settings, "SCAN_UNLOCK_LIMIT_PER_HOUR", 10)
 
 SEVERITY_ORDER = {"critical": 0, "major": 1, "minor": 2}
+
+# Photo evidence: how many marked spots on the phone photo explain themselves
+# for free. The rest show as numbered pins whose captions open with the full
+# report, so the photo itself is the hook.
+FREE_MARKS = getattr(settings, "SCAN_FREE_MARKS", 2)
+_UNLOCK_SALT = "scan.unlock"
 
 
 # ---------------------------------------------------------------------------
@@ -103,24 +111,69 @@ def teaser(audit: Audit) -> dict:
         "grade": audit.grade,
         "headline": audit.headline,
         "scores": _scores(audit),
-        "issues": [{"severity": f.get("severity"), "title": f.get("title")}
+        "issues": [{"code": f.get("code"), "severity": f.get("severity"),
+                    "title": f.get("title")}
                    for f in issues[:FREE_ISSUES]],
         "issue_count": len(issues),
         "locked_count": max(0, len(issues) - FREE_ISSUES),
         "full": False,
+        "evidence": evidence_payload(audit, full=False),
     }
 
 
 def full_report(audit: Audit) -> dict:
     data = teaser(audit)
     data.update({
-        "issues": [{k: f.get(k) for k in ("severity", "title", "detail", "fix")}
+        "issues": [{k: f.get(k) for k in ("code", "severity", "title", "detail", "fix")}
                    for f in _issues(audit)],
         "locked_count": 0,
         "summary": audit.summary,
         "full": True,
+        "evidence": evidence_payload(audit, full=True),
+        # Lets the page keep polling for the photo with every caption shown,
+        # when the visitor unlocks before the photo is ready.
+        "key": signing.dumps(str(audit.id), salt=_UNLOCK_SALT),
     })
     return data
+
+
+def _evidence_of(audit: Audit):
+    try:
+        return audit.evidence
+    except Evidence.DoesNotExist:
+        return None
+
+
+def evidence_payload(audit: Audit, *, full: bool) -> dict | None:
+    """The photo part of a report. Captions beyond FREE_MARKS are left out
+    until the visitor unlocks, but the pins themselves are always shown."""
+    ev = _evidence_of(audit)
+    if ev is None:
+        return None
+    if ev.status != Evidence.Status.READY:
+        return {"status": ev.status}
+    marks = []
+    for m in ev.marks or []:
+        open_ = full or m.get("n", 99) <= FREE_MARKS
+        marks.append({
+            "n": m.get("n"),
+            "x": m.get("x"), "y": m.get("y"), "w": m.get("w"), "h": m.get("h"),
+            "captions": m.get("captions") if open_ else [],
+            "codes": m.get("codes") if open_ else [],
+            "locked": not open_,
+        })
+    notes = ev.notes or []
+    return {
+        "status": ev.status,
+        "image": f"/scan/evidence/{audit.id}/photo",
+        "width": ev.width,
+        "height": ev.height,
+        "marks": marks,
+        # Page-wide notes: the first one is free, like the first marks.
+        "notes": [{"key": n.get("key"), "text": n.get("text"), "codes": n.get("codes", [])}
+                  for n in (notes if full else notes[:1])],
+        "locked_notes": 0 if full else max(0, len(notes) - 1),
+    }
 
 
 def _limit(key_prefix: str, ip: str, per_hour: int) -> bool:
@@ -240,6 +293,7 @@ def scan(request):
     ip = client_ip(request)
     cached = recent_audit(url)
     if cached:
+        _start_evidence(cached)
         return JsonResponse(teaser(cached))
 
     if not rate_limit_ok(ip):
@@ -253,7 +307,56 @@ def scan(request):
 
     if not audit.ok:
         return _error(audit.error or "We couldn't open that website.")
+    _start_evidence(audit)
     return JsonResponse(teaser(audit))
+
+
+def _start_evidence(audit: Audit) -> None:
+    """The photo must never cost the visitor their score."""
+    try:
+        evidence_jobs.start(audit)
+    except Exception:
+        logger.exception("Could not start photo evidence for audit %s", audit.id)
+
+
+def _recent_audit_or_404(audit_id) -> Audit:
+    audit = (Audit.objects.filter(id=audit_id, ok=True,
+                                  created_at__gte=timezone.now() - UNLOCK_WINDOW)
+             .select_related("evidence").first())
+    if audit is None:
+        raise Http404
+    return audit
+
+
+@require_safe
+def evidence_status(request, audit_id):
+    """Polled by the report page while Google takes the phone photo."""
+    audit = _recent_audit_or_404(audit_id)
+    full = False
+    key = request.GET.get("key", "")
+    if key:
+        try:
+            full = signing.loads(key, salt=_UNLOCK_SALT,
+                                 max_age=UNLOCK_WINDOW.total_seconds()) == str(audit.id)
+        except signing.BadSignature:
+            full = False
+    data = evidence_payload(audit, full=full) or {"status": "none"}
+    res = JsonResponse(data)
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@require_safe
+def evidence_photo(request, audit_id):
+    audit = _recent_audit_or_404(audit_id)
+    ev = _evidence_of(audit)
+    if ev is None or ev.status != Evidence.Status.READY or not ev.image:
+        raise Http404
+    res = HttpResponse(bytes(ev.image), content_type=ev.mime or "image/webp")
+    # The photo for one audit never changes.
+    res["Cache-Control"] = "public, max-age=86400, immutable"
+    res["X-Content-Type-Options"] = "nosniff"
+    return res
 
 
 @csrf_exempt

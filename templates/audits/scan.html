@@ -215,6 +215,57 @@ h1 span{color:var(--acc)}
 .slim .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .slim a{color:var(--muted)}
 
+/* ---------- photo evidence: real phone screenshot with each problem marked ---------- */
+#evbox,#locked{scroll-margin-top:96px}
+.ev{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start;margin-top:16px}
+.phone{position:relative;border-radius:34px;padding:12px;background:#0B1220;
+  box-shadow:0 24px 50px -24px rgba(15,23,42,.55),inset 0 0 0 1px #1E293B}
+.phone::before{content:"";position:absolute;top:3px;left:50%;width:54px;height:5px;margin-left:-27px;border-radius:9px;background:#1E293B}
+.screen{position:relative;border-radius:24px;overflow:hidden auto;background:#fff;height:520px;
+  overscroll-behavior:contain;scrollbar-width:thin}
+.shot{padding:14px 14px 18px}
+.shot-in{position:relative}
+.shot img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px #E5E7EB}
+.pin{position:absolute;border:2px solid #EA580C;border-radius:6px;background:rgba(234,88,12,.10);
+  box-shadow:0 0 0 2px rgba(255,255,255,.7);cursor:pointer;padding:0;font:inherit}
+.pin i{position:absolute;top:-11px;left:-11px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;
+  font:800 .75rem/1 var(--head);font-style:normal;color:#fff;background:#EA580C;box-shadow:0 4px 10px -3px rgba(234,88,12,.9)}
+.pin.lockd{border-style:dashed;background:rgba(15,23,42,.06)}
+.pin.lockd i{background:#334155}
+.pin.hot{animation:pinhot 1.2s ease 2}
+@keyframes pinhot{50%{background:rgba(234,88,12,.35);box-shadow:0 0 0 6px rgba(249,115,22,.35)}}
+.ev-side h3{font-family:var(--head);font-size:1.02rem;font-weight:800;letter-spacing:-.01em}
+.ev-side .sub{margin-top:2px}
+.ev-notes{display:grid;gap:8px;margin-top:12px}
+.ev-note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#FFF7ED;border:1px solid var(--acc-line);
+  font-size:.9rem;color:#7C2D12}
+.ev-note svg{flex:none;margin-top:2px;color:var(--acc)}
+.ev-list{list-style:none;display:grid;gap:8px;margin-top:12px;padding:0}
+.ev-list li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid var(--line);
+  font-size:.9rem;cursor:pointer;transition:border-color .2s,background .2s}
+.ev-list li:hover,.ev-list li.on{border-color:var(--acc-2);background:#FFFAF6}
+.ev-list b{display:grid;place-items:center;width:24px;height:24px;border-radius:99px;background:#EA580C;color:#fff;font:800 .75rem/1 var(--head)}
+.ev-list li.lockd b{background:#334155}
+.ev-list li.lockd span{color:var(--muted)}
+.ev-list p+p{margin-top:4px}
+.ev-more{margin-top:10px;font-size:.86rem;color:var(--muted)}
+.ev-more a{color:var(--acc);font-weight:600}
+.ev-wait .screen{display:grid;place-items:center;text-align:center;padding:24px;color:#475467;font-size:.9rem;
+  background:linear-gradient(100deg,#F1F5F9 20%,#E2E8F0 40%,#F1F5F9 60%) 0 0/300% 100%;animation:shim 1.6s linear infinite}
+@keyframes shim{to{background-position:-150% 0}}
+.ev-wait .cam{width:46px;height:46px;margin:0 auto 10px;border-radius:14px;display:grid;place-items:center;background:#fff;color:var(--acc);
+  box-shadow:0 6px 16px -8px rgba(15,23,42,.35)}
+.seechip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:99px;border:1px solid var(--acc-line);
+  background:#fff;color:#9A3412;font:600 .8rem/1.4 var(--font);cursor:pointer}
+.seechip:hover{background:var(--acc-soft)}
+@media (max-width:720px){
+  .ev{grid-template-columns:1fr;justify-items:center}
+  .phone{width:min(100%,300px)}
+  .ev-side{width:100%}
+  .screen{height:460px}
+}
+@media print{.screen{height:auto;overflow:visible}.ev-wait{display:none}}
+
 [hidden]{display:none!important}
 .reveal{animation:rise .45s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -309,6 +360,27 @@ h1 span{color:var(--acc)}
             <span class="grade" id="grade"></span>
             <p class="verdict" id="verdict"></p>
             <div class="bars" id="bars"></div>
+          </div>
+        </div>
+
+        <div class="section" id="evbox" hidden>
+          <h2>Your website on a real phone</h2>
+          <p class="sub" id="ev-sub">Google opened your site on a normal Android phone. Each number marks a problem.</p>
+          <div class="ev" id="ev-wait" hidden>
+            <div class="phone ev-wait"><div class="screen"><div>
+              <div class="cam"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+              Taking a photo of your site on a real phone. This takes about 30 seconds.
+            </div></div></div>
+            <div class="ev-side"><p class="sub">You can read the problems below while you wait. The photo will appear here by itself.</p></div>
+          </div>
+          <div class="ev" id="ev-ready" hidden>
+            <div class="phone"><div class="screen" id="ev-screen"><div class="shot"><div class="shot-in" id="ev-shot"><img id="ev-img" alt="Your website as it looks on a phone" decoding="async"></div></div></div></div>
+            <div class="ev-side">
+              <h3 id="ev-title"></h3>
+              <div class="ev-notes" id="ev-notes"></div>
+              <ol class="ev-list" id="ev-list"></ol>
+              <p class="ev-more" id="ev-more" hidden></p>
+            </div>
           </div>
         </div>
 
@@ -457,7 +529,125 @@ h1 span{color:var(--acc)}
     timers.push(setTimeout(function () { progress(false); done(); }, 450));
   }
 
+  // ---------- photo evidence ----------
+  var evTimer = null, evTries = 0, EV_POLL_MS = 3000, EV_MAX_TRIES = 45;
+  var WARN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+  function stopEv() { if (evTimer) clearTimeout(evTimer); evTimer = null; }
+  function pollEv(d) {
+    stopEv();
+    if (evTries++ >= EV_MAX_TRIES) { $("evbox").hidden = true; return; }
+    var id = d.id;
+    evTimer = setTimeout(function () {
+      var q = d.key ? "?key=" + encodeURIComponent(d.key) : "";
+      fetch("/scan/evidence/" + id + "/" + q, {headers: {"Accept": "application/json"}})
+        .then(function (r) { return r.ok ? r.json() : {status: "failed"}; })
+        .then(function (ev) {
+          if (!last || last.id !== id) return;
+          last.evidence = ev; drawEv(last);
+        })
+        .catch(function () { if (last && last.id === id) pollEv(d); });
+    }, EV_POLL_MS);
+  }
+  function flash(node) { node.classList.remove("hot"); void node.offsetWidth; node.classList.add("hot"); }
+  function showPin(n) {
+    var pin = document.querySelector('.pin[data-n="' + n + '"]'), scr = $("ev-screen");
+    if (!pin) return;
+    $("evbox").scrollIntoView({behavior: "smooth", block: "start"});
+    scr.scrollTo({top: Math.max(0, pin.offsetTop - 60), behavior: "smooth"});
+    flash(pin);
+    var items = $("ev-list").children;
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle("on", items[i].getAttribute("data-n") === String(n));
+  }
+  function toGate() { $("locked").scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(function () { $("name").focus({preventScroll: true}); }, 500); }
+  function drawEv(d) {
+    var ev = d.evidence, box = $("evbox");
+    if (!ev || ev.status === "none" || ev.status === "failed") { stopEv(); box.hidden = true; linkIssues(null); return; }
+    box.hidden = false;
+    if (ev.status === "pending") { $("ev-wait").hidden = false; $("ev-ready").hidden = true; pollEv(d); return; }
+    stopEv();
+    $("ev-wait").hidden = true; $("ev-ready").hidden = false;
+    var marks = ev.marks || [], notes = ev.notes || [];
+    var img = $("ev-img"), shot = $("ev-shot");
+    if (img.getAttribute("src") !== ev.image) { img.onload = placeBadges; img.src = ev.image; }
+    Array.prototype.slice.call(shot.querySelectorAll(".pin")).forEach(function (p) { p.remove(); });
+    marks.forEach(function (m) {
+      var p = el("button", "pin" + (m.locked ? " lockd" : ""));
+      p.type = "button"; p.setAttribute("data-n", m.n);
+      p.setAttribute("aria-label", "Problem " + m.n);
+      p.style.left = m.x + "%"; p.style.top = m.y + "%"; p.style.width = m.w + "%"; p.style.height = m.h + "%";
+      p.appendChild(el("i", null, String(m.n)));
+      p.addEventListener("click", function () { if (m.locked) toGate(); else showPin(m.n); });
+      shot.appendChild(p);
+    });
+    var total = marks.length + notes.length + (ev.locked_notes || 0);
+    $("ev-title").textContent = marks.length
+      ? marks.length + (marks.length === 1 ? " problem marked on the photo" : " problems marked on the photo")
+      : (total ? "Problems Google saw on this page" : "Google saw no problem it could point at.");
+    var nb = $("ev-notes"); nb.textContent = "";
+    notes.forEach(function (n) { var row = el("div", "ev-note"); row.innerHTML = WARN; row.appendChild(el("span", null, n.text)); nb.appendChild(row); });
+    var list = $("ev-list"); list.textContent = "";
+    var lockedMarks = [];
+    marks.forEach(function (m) {
+      if (m.locked) { lockedMarks.push(m.n); return; }
+      var li = el("li"), body = el("span");
+      li.setAttribute("data-n", m.n);
+      li.appendChild(el("b", null, String(m.n)));
+      (m.captions || []).forEach(function (c) { body.appendChild(el("p", null, c)); });
+      li.appendChild(body);
+      li.addEventListener("click", function () { showPin(m.n); });
+      list.appendChild(li);
+    });
+    var lockedN = lockedMarks.length + (ev.locked_notes || 0), more = $("ev-more");
+    more.hidden = !lockedN;
+    if (lockedN) {
+      more.textContent = "";
+      var a = el("a", null, "Register free"); a.href = "#locked";
+      a.addEventListener("click", function (e) { e.preventDefault(); toGate(); });
+      more.appendChild(a);
+      var what = lockedMarks.length
+        ? " to see what's wrong at " + (lockedMarks.length === 1 ? "spot " : "spots ") + lockedMarks.join(", ")
+        : " to see every problem Google found";
+      if (ev.locked_notes && lockedMarks.length) what += ", and " + ev.locked_notes + " more about the whole page";
+      more.appendChild(document.createTextNode(what + "."));
+    }
+    placeBadges();
+    linkIssues(marks);
+  }
+  // Small spots close together would stack their number badges; nudge them apart.
+  function placeBadges() {
+    var shot = $("ev-shot"), placed = [];
+    if (!shot.offsetWidth) return;
+    Array.prototype.forEach.call(shot.querySelectorAll(".pin"), function (p) {
+      var b = p.firstElementChild, x = p.offsetLeft - 11, y = p.offsetTop - 11, dy = 0;
+      b.style.top = ""; 
+      for (var k = 0; k < placed.length; k++) {
+        if (Math.abs(placed[k][0] - x) < 24 && Math.abs(placed[k][1] - (y + dy)) < 24) { dy = placed[k][1] - y + 26; k = -1; }
+      }
+      if (dy) b.style.top = (dy - 11) + "px";
+      placed.push([x, y + dy]);
+    });
+  }
+  window.addEventListener("resize", function () { if (!$("ev-ready").hidden) placeBadges(); });
+
+  // "See it on the photo" under each problem the photo backs up.
+  function linkIssues(marks) {
+    var cards = $("issues").querySelectorAll(".issue[data-code]");
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], code = c.getAttribute("data-code"), old = c.querySelector(".seechip");
+      if (old) old.remove();
+      if (!marks) continue;
+      var hit = null;
+      for (var j = 0; j < marks.length; j++) if (!marks[j].locked && (marks[j].codes || []).indexOf(code) >= 0) { hit = marks[j]; break; }
+      if (!hit) continue;
+      var chip = el("button", "seechip", "See it on the photo: #" + hit.n); chip.type = "button";
+      (function (n) { chip.addEventListener("click", function () { showPin(n); }); })(hit.n);
+      c.lastElementChild.appendChild(chip);
+    }
+  }
+
   function render(d) {
+    if (!last || last.id !== d.id) evTries = 0;
+    if (last && last.id === d.id && !d.key && last.key) d.key = last.key;
     last = d;
     var o = d.overall || 0, t = tone(o);
     $("site").textContent = d.final_url || "";
@@ -490,6 +680,7 @@ h1 span{color:var(--acc)}
     (d.issues || []).forEach(function (f) {
       var s = SEV[f.severity] || ["", "g-ok"];
       var item = el("div", "issue"), body = el("div");
+      if (f.code) item.setAttribute("data-code", f.code);
       item.appendChild(el("span", "sev " + s[1], s[0]));
       body.appendChild(el("h3", null, f.title || ""));
       if (f.detail) body.appendChild(el("p", null, f.detail));
@@ -513,6 +704,7 @@ h1 span{color:var(--acc)}
       var g1 = el("div", "ghost"), g2 = el("div");
       g1.appendChild(el("s")); g2.appendChild(el("u")); g2.appendChild(el("u")); g1.appendChild(g2); gh.appendChild(g1);
     }
+    drawEv(d);
     $("sumbox").hidden = !d.summary;
     $("aisum").textContent = d.summary || "";
     $("print").hidden = !d.full;
@@ -564,6 +756,7 @@ h1 span{color:var(--acc)}
 
   $("print").addEventListener("click", function () { window.print(); });
   $("again").addEventListener("click", function () {
+    stopEv(); last = null;
     $("report").hidden = true; $("url").value = ""; window.scrollTo({top: 0, behavior: "smooth"}); $("url").focus();
   });
 })();
