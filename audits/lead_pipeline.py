@@ -91,6 +91,7 @@ def _no_site_opportunity(place) -> int:
 
 BACKOFF = timedelta(minutes=30)
 NO_SITE_NOTE = "Haina tovuti"
+BLOCKED_NOTE = "Tovuti ilizuia ukaguzi wetu (cookies au roboti)"
 DUPLICATE_NOTE = "Nakala ya lead nyingine"
 SKIPPED_NOTE = "Tovuti ya JamiiTek au mteja wetu"
 
@@ -242,6 +243,11 @@ def check(state: PipelineState) -> int:
                 lead.status = Lead.Status.AUDITED
                 lead.pipeline_note = ""
                 _fill_contacts_from_site(lead)
+        elif report.blocked:
+            # A cookie wall or robot check: we never saw the site, so we have
+            # nothing true to tell the owner about it.
+            lead.status = Lead.Status.REJECTED
+            lead.pipeline_note = BLOCKED_NOTE
         elif lead.website_from_email:
             # Only a guess from their email domain, and nothing opens there:
             # treat it as a business with no website, as the listing said.

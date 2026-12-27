@@ -24,6 +24,12 @@ import requests
 USER_AGENT = (
     "Mozilla/5.0 (compatible; LeadScoutBot/1.0; +https://jamiitek.com/scanner)"
 )
+# Second look for sites that hand robots an empty page or a cookie wall: the
+# same phone Chrome that Google PageSpeed uses, still naming us at the end.
+BROWSER_USER_AGENT = (
+    "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 LeadScout/1.0"
+)
 
 MAX_BYTES = 3 * 1024 * 1024      # 3 MB of HTML is already absurd
 CONNECT_TIMEOUT = 6
@@ -97,7 +103,7 @@ def check_ssl(hostname: str, port: int = 443, timeout: int = 6) -> bool:
         return False
 
 
-def fetch(raw_url: str, *, verify_ssl: bool = True) -> FetchResult:
+def fetch(raw_url: str, *, verify_ssl: bool = True, user_agent: str = "") -> FetchResult:
     url = normalise_url(raw_url)
     parts = urlparse(url)
     hostname = parts.hostname
@@ -110,7 +116,7 @@ def fetch(raw_url: str, *, verify_ssl: bool = True) -> FetchResult:
     started = time.perf_counter()
     session = requests.Session()
     session.headers.update({
-        "User-Agent": USER_AGENT,
+        "User-Agent": user_agent or USER_AGENT,
         "Accept": "text/html,application/xhtml+xml",
         "Accept-Language": "en-US,en;q=0.9,sw;q=0.8",
     })
