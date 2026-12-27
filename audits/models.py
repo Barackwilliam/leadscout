@@ -50,6 +50,8 @@ class Lead(models.Model):
     # Set when the business says it doesn't want messages. Nothing is ever
     # drafted for an opted-out lead again.
     opted_out = models.BooleanField(default=False)
+    # William found the number isn't on WhatsApp: reach it by SMS or a call.
+    no_whatsapp = models.BooleanField(default=False)
     pipeline_note = models.CharField(max_length=255, blank=True, default="")
     # The website was guessed from the email's own domain (the listing had none).
     website_from_email = models.BooleanField(default=False)
@@ -325,6 +327,7 @@ class Outreach(models.Model):
     class Channel(models.TextChoices):
         WHATSAPP = "whatsapp", "WhatsApp"
         EMAIL = "email", "Email"
+        SMS = "sms", "SMS"
         PHONE = "phone", "Phone call"
         INPERSON = "inperson", "In person"
 

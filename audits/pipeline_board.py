@@ -82,6 +82,13 @@ def _site_url(lead: Lead) -> str:
     return site_url(lead)
 
 
+def _ordered(lead: Lead):
+    """Main channel first. When the number isn't on WhatsApp, email leads."""
+    rank = ({"email": 0, "sms": 1, "whatsapp": 2} if lead.no_whatsapp
+            else {"whatsapp": 0, "email": 1, "sms": 2})
+    return sorted(lead.outreach.all(), key=lambda m: (rank.get(m.channel, 9), -m.pk))
+
+
 def lead_card(lead: Lead) -> dict:
     return {
         "id": str(lead.id),
@@ -102,7 +109,8 @@ def lead_card(lead: Lead) -> dict:
         "source": lead.source,
         "note": lead.pipeline_note,
         "opted_out": lead.opted_out,
-        "messages": [message_dict(m) for m in lead.outreach.all()],
+        "messages": [message_dict(m) for m in _ordered(lead)],
+        "no_whatsapp": lead.no_whatsapp,
         "poster_url": poster_url(lead),
         "site_url": _site_url(lead),
         "site_own": _site_own(lead),
@@ -124,6 +132,7 @@ def lead_report(lead: Lead) -> dict:
                      for c in lead.contacts.all()],
         "audit": None,
         "actions": ACTIONS,
+        "call_script": drafts.call_script(lead) if (lead.phone or lead.whatsapp) else "",
     })
     if audit:
         findings = sorted((f for f in (audit.findings or []) if f.get("penalty", 0) > 0),
@@ -205,6 +214,7 @@ def overview(per_stage: int = 30) -> dict:
             "search_total": total,
             "osm_leads": Lead.objects.filter(source=Lead.Source.OSM).count(),
             "overture_leads": Lead.objects.filter(source=Lead.Source.OVERTURE).count(),
+            "no_whatsapp": Lead.objects.filter(no_whatsapp=True).count(),
             "overture_waiting": OvertureCandidate.objects.filter(promoted=False).count(),
             "overture_release": state.overture_release,
             "overture_note": state.overture_note,

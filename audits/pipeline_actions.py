@@ -21,6 +21,7 @@ ACTIONS = {
     "redraft": "Andika upya",
     "site_template": "Tovuti ya mfano: template",
     "site_ai": "Tovuti ya mfano: AI",
+    "not_whatsapp": "Si WhatsApp (tuma SMS)",
 }
 
 
@@ -51,6 +52,11 @@ def apply(lead: Lead, action: str, *, outreach_id=None) -> Lead:
                 lead.status = Lead.Status.AUDITED
                 lead.save(update_fields=["status", "updated_at"])
             drafts.make_drafts(lead)
+        lead.refresh_from_db()
+        return lead
+
+    if action == "not_whatsapp":
+        drafts.switch_to_sms(lead)
         lead.refresh_from_db()
         return lead
 
