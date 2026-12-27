@@ -15,8 +15,11 @@
 <style>
 /* ---------- scan identity: white page, orange accent (studio is purple) ---------- */
 :root{--acc:#EA580C;--acc-2:#F97316;--acc-soft:#FFF3EB;--acc-line:#FED7BF;
-  --grad:linear-gradient(100deg,#FB923C 0%,#EA580C 100%);--bg:#FFFFFF}
-body{background:#fff}
+  --grad:linear-gradient(100deg,#FB923C 0%,#EA580C 100%);--bg:#E6EFFB}
+/* page background matches the jamiitek.com homepage: soft blue with a faint grid */
+body{background:
+  linear-gradient(rgba(27,76,140,.06) 1px,transparent 1px) 0 0/56px 56px,
+  linear-gradient(90deg,rgba(27,76,140,.06) 1px,transparent 1px) 0 0/56px 56px,#E6EFFB}
 .btn.primary{color:#fff;background:var(--acc);box-shadow:0 8px 20px -10px rgba(234,88,12,.8)}
 .btn.primary:hover:not(:disabled){background:#C2410C;transform:translateY(-1px);box-shadow:0 12px 26px -12px rgba(234,88,12,.85)}
 .btn:focus-visible{outline-color:rgba(234,88,12,.4)}
@@ -39,20 +42,22 @@ body{background:#fff}
 .hdr .hdr__studio:hover{color:#fff;background:#6D28D9}
 
 /* ---------- hero ---------- */
-.hero{padding:clamp(96px,14vw,150px) 0 clamp(28px,5vw,56px);background:
-  radial-gradient(640px 320px at 85% 0%,rgba(249,115,22,.10),transparent 70%),#fff}
+.hero{position:relative;padding:clamp(96px,14vw,150px) 0 clamp(28px,5vw,56px);background:
+  radial-gradient(520px 300px at 0% 10%,rgba(255,182,39,.16),transparent 70%),
+  radial-gradient(640px 320px at 100% 0%,rgba(27,76,140,.08),transparent 70%),
+  linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 100%)}
 .hero-col{max-width:640px;margin:0 auto;text-align:center}
 .hero-col .scanbox,.hero-col .err,.hero-col .progress{margin-left:auto;margin-right:auto}
 .hero-col .lede{margin-left:auto;margin-right:auto}
 .hero-col .note{justify-content:center}
 .kicker{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#9A3412;
-  background:var(--acc-soft);border:1px solid var(--acc-line);padding:5px 11px;border-radius:999px}
+  background:#fff;border:1px solid var(--acc-line);padding:5px 11px;border-radius:999px}
 .kicker i{width:7px;height:7px;border-radius:50%;background:var(--acc-2)}
 h1{font-family:var(--head);font-size:clamp(2rem,7vw,4rem);line-height:1.05;letter-spacing:-.04em;
   font-weight:800;margin-top:16px;color:var(--ink)}
 h1 span{color:var(--acc)}
 .lede{margin-top:14px;color:var(--muted);font-size:1.1rem;max-width:34ch}
-.scanbox{margin-top:26px;max-width:560px;background:#fff;border:1px solid #DDE2EA;border-radius:16px;padding:6px;
+.scanbox{margin-top:26px;max-width:560px;background:#fff;border:1px solid #CCD8EB;border-radius:16px;padding:6px;
   display:flex;gap:6px;box-shadow:0 18px 40px -24px rgba(15,23,42,.35)}
 .scanbox:focus-within{border-color:var(--acc-2);box-shadow:0 0 0 4px rgba(249,115,22,.14),0 18px 40px -24px rgba(15,23,42,.35)}
 .scanbox label{position:absolute;left:-9999px}
@@ -69,7 +74,7 @@ h1 span{color:var(--acc)}
 
 /* three short steps */
 .steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;max-width:860px;margin:clamp(28px,6vw,56px) auto 0}
-.steps3 div{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #EDEFF3;border-radius:14px;font-size:.93rem;color:var(--ink-2,#344054)}
+.steps3 div{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid #D9E5F6;border-radius:14px;font-size:.93rem;color:var(--ink-2,#344054)}
 .steps3 b{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--acc-soft);
   color:var(--acc);font-family:var(--head);font-size:.9rem}
 
@@ -206,7 +211,7 @@ h1 span{color:var(--acc)}
 .cta p{color:var(--muted);font-size:.9rem}
 .cta .acts{display:flex;gap:10px;flex-wrap:wrap}
 
-.slim{margin-top:56px;padding:22px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+.slim{margin-top:56px;padding:22px 0;border-top:1px solid #CCD8EB;color:var(--muted);font-size:.88rem}
 .slim .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .slim a{color:var(--muted)}
 
