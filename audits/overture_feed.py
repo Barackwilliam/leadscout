@@ -17,6 +17,7 @@ from datetime import timedelta
 from django.db import connection, transaction
 from django.utils import timezone
 
+from .email_site import site_from_email
 from .engine import discovery, overture
 from .models import Lead, OvertureCandidate, PipelineState
 
@@ -128,22 +129,26 @@ def promote(state: PipelineState) -> int:
     for c in picks:
         if added >= room:
             break
+        site = c.website or site_from_email(c.email)
+        if site and not c.website and waiting >= 15:
+            continue            # its domain needs a check: wait for the checker
         OvertureCandidate.objects.filter(pk=c.pk).update(promoted=True)
-        if c.website and state.is_skipped(c.website):
+        if site and state.is_skipped(site):
             continue
-        if c.website and Lead.objects.filter(website=c.website).exists():
+        if site and Lead.objects.filter(website=site).exists():
             continue
         twin = find_duplicate(c.name, c.city)
         if twin is not None:
             _merge_contacts(twin, _as_place(c))
             continue
         lead = Lead(
-            business_name=c.name, website=c.website, industry=c.group, category=c.category,
+            business_name=c.name, website=site, industry=c.group, category=c.category,
+            website_from_email=bool(site) and not c.website,
             city=c.city, country="Tanzania", phone=c.phone, email=c.email, address=c.address,
             latitude=c.latitude, longitude=c.longitude, source=Lead.Source.OVERTURE,
             whatsapp=discovery.tz_mobile(c.phone),
         )
-        if not c.website:
+        if not site:
             lead.status = Lead.Status.AUDITED
             lead.opportunity = _opportunity(c)
             lead.pipeline_note = "Haina tovuti"

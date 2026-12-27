@@ -35,6 +35,7 @@ from . import outreach
 from .engine import discovery, pipeline as engine
 from .engine.fetcher import FetchError, fetch
 from .engine.preview import extract_brand
+from .email_site import site_from_email
 from .models import Audit, Lead, PipelineState
 
 logger = logging.getLogger(__name__)
@@ -89,6 +90,7 @@ def _no_site_opportunity(place) -> int:
 
 
 BACKOFF = timedelta(minutes=30)
+NO_SITE_NOTE = "Haina tovuti"
 DUPLICATE_NOTE = "Nakala ya lead nyingine"
 SKIPPED_NOTE = "Tovuti ya JamiiTek au mteja wetu"
 
@@ -148,25 +150,27 @@ def find(state: PipelineState) -> int:
             break
         if not place.contactable:
             continue
-        if place.website and state.is_skipped(place.website):
+        site = place.website or site_from_email(place.email)
+        if site and state.is_skipped(site):
             continue
         if Lead.objects.filter(osm_ref=place.osm_ref).exists():
             continue
-        if place.website and Lead.objects.filter(website=place.website).exists():
+        if site and Lead.objects.filter(website=site).exists():
             continue
         twin = find_duplicate(place.name, place.city)
         if twin is not None:
             _merge_contacts(twin, place)
             continue
         lead = Lead(
-            business_name=place.name, website=place.website, industry=place.group,
+            business_name=place.name, website=site, industry=place.group,
+            website_from_email=bool(site) and not place.website,
             category=place.category, city=place.city, country="Tanzania",
             osm_ref=place.osm_ref, phone=place.phone,
             whatsapp=discovery.tz_mobile(place.whatsapp), email=place.email,
             address=place.address, latitude=place.lat, longitude=place.lon,
             source=Lead.Source.OSM,
         )
-        if not place.website:
+        if not site:
             lead.status = Lead.Status.AUDITED
             lead.opportunity = _no_site_opportunity(place)
             lead.pipeline_note = "Haina tovuti"
@@ -238,6 +242,13 @@ def check(state: PipelineState) -> int:
                 lead.status = Lead.Status.AUDITED
                 lead.pipeline_note = ""
                 _fill_contacts_from_site(lead)
+        elif lead.website_from_email:
+            # Only a guess from their email domain, and nothing opens there:
+            # treat it as a business with no website, as the listing said.
+            lead.website = ""
+            lead.status = Lead.Status.AUDITED
+            lead.opportunity = _no_site_opportunity(lead)
+            lead.pipeline_note = NO_SITE_NOTE
         else:
             # A site that doesn't open at all is costing them every visitor.
             lead.status = Lead.Status.AUDITED
