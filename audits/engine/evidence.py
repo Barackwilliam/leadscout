@@ -31,7 +31,7 @@ from .pagespeed import ENDPOINT, TIMEOUT
 
 logger = logging.getLogger(__name__)
 
-MAX_IMAGE_BYTES = 4 * 1024 * 1024
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_MARKS = 8
 # The same kind of problem is pointed at twice at most; after that it is
 # clear, and more pins would only hide the other problems.
@@ -149,6 +149,55 @@ def _decode_image(data_uri: str):
     return raw, mime
 
 
+def _image_size(raw: bytes, mime: str):
+    """Width and height in pixels from the image header, or (0, 0)."""
+    try:
+        if mime == "image/jpeg":
+            i = 2
+            while i < len(raw) - 9:
+                if raw[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = raw[i + 1]
+                if marker in (0xC0, 0xC1, 0xC2):
+                    h = int.from_bytes(raw[i + 5:i + 7], "big")
+                    w = int.from_bytes(raw[i + 7:i + 9], "big")
+                    return w, h
+                i += 2 + int.from_bytes(raw[i + 2:i + 4], "big")
+        if mime == "image/png" and raw[12:16] == b"IHDR":
+            return int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")
+        if mime == "image/webp" and raw[12:16] == b"VP8X":
+            return (int.from_bytes(raw[24:27], "little") + 1,
+                    int.from_bytes(raw[27:30], "little") + 1)
+    except Exception:
+        pass
+    return 0, 0
+
+
+def _screenshot(lhr: dict):
+    """The full-page screenshot, or Google's last-frame phone screenshot when
+    the full page isn't there. Returns (bytes, mime, css_width, css_height)
+    where width/height are in the same units as element positions."""
+    shot = (lhr.get("fullPageScreenshot") or {}).get("screenshot") or {}
+    image, mime = _decode_image(shot.get("data", ""))
+    width, height = int(shot.get("width") or 0), int(shot.get("height") or 0)
+    if image and width and height:
+        return image, mime, width, height
+
+    final = ((lhr.get("audits") or {}).get("final-screenshot") or {}).get("details") or {}
+    image, mime = _decode_image(final.get("data", ""))
+    if not image:
+        return b"", "", 0, 0
+    px_w, px_h = _image_size(image, mime)
+    screen = (lhr.get("configSettings") or {}).get("screenEmulation") or {}
+    css_w = int(screen.get("width") or 412)
+    if not (px_w and px_h):
+        css_h = int(screen.get("height") or 823)
+    else:
+        css_h = round(px_h * css_w / px_w)
+    return image, mime, css_w, css_h
+
+
 def _nodes_in(details, out):
     """Every element (with its position) that a check's details point at,
     together with the item it came from, so we can read per-item numbers."""
@@ -195,16 +244,13 @@ def extract(psi: dict) -> Evidence:
         ev.error = f"Google could not load the page ({runtime})"[:200]
         return ev
 
-    shot = lhr.get("fullPageScreenshot") or {}
-    shot_img = shot.get("screenshot") or {}
-    image, mime = _decode_image(shot_img.get("data", ""))
-    width, height = int(shot_img.get("width") or 0), int(shot_img.get("height") or 0)
+    image, mime, width, height = _screenshot(lhr)
     if not image or not width or not height:
-        ev.error = ("No screenshot came back" if shot else
-                    "PageSpeed sent no full-page screenshot")
+        ev.error = "PageSpeed sent no screenshot (keys: %s)" % ",".join(sorted(lhr)[:12])
+        ev.error = ev.error[:200]
         return ev
     if len(image) > MAX_IMAGE_BYTES:
-        ev.error = "Screenshot too large"
+        ev.error = f"Screenshot too large ({len(image) // 1024} KB)"
         return ev
 
     audits = lhr.get("audits") or {}
