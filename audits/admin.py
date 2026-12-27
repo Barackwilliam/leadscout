@@ -5,7 +5,7 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
 
-from .models import (Audit, Contact, Lead, LeadSite, Outreach, PipelineState, PitchPoster, Preview,
+from .models import (Audit, Contact, Evidence, Lead, LeadSite, Outreach, PipelineState, PitchPoster, Preview,
                      SiteTemplate)
 
 
@@ -124,6 +124,20 @@ class AuditAdmin(admin.ModelAdmin):
     list_filter = ("ok", "depth", "grade", "opportunity_label")
     search_fields = ("requested_url", "final_url", "page_title", "captured_email")
     readonly_fields = [f.name for f in Audit._meta.fields]
+
+
+@admin.register(Evidence)
+class EvidenceAdmin(admin.ModelAdmin):
+    """Phone photos from Google PageSpeed. Read-only: the error column says
+    why a photo didn't come (e.g. a missing or used-up PageSpeed key)."""
+    list_display = ("audit", "status", "error", "created_at", "finished_at")
+    list_filter = ("status",)
+    readonly_fields = ("audit", "status", "error", "mime", "width", "height",
+                       "marks", "notes", "metrics", "created_at", "finished_at")
+    exclude = ("image",)
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(Contact)

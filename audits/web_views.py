@@ -150,6 +150,11 @@ def evidence_payload(audit: Audit, *, full: bool) -> dict | None:
     ev = _evidence_of(audit)
     if ev is None:
         return None
+    if ev.status == Evidence.Status.FAILED:
+        # Our own short reason (e.g. "PageSpeed returned 429 ..."), never
+        # anything from the scanned page; helps tell a missing key from a
+        # page Google couldn't open.
+        return {"status": ev.status, "reason": ev.error}
     if ev.status != Evidence.Status.READY:
         return {"status": ev.status}
     marks = []
