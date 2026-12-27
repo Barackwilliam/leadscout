@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from . import admin_api, pipeline_api, site_views, views, web_views
+from . import admin_api, pipeline_api, site_views, templates_api, views, web_views
 
 router = DefaultRouter()
 router.register("leads", views.LeadViewSet, basename="lead")
@@ -27,6 +27,11 @@ urlpatterns = [
     path("api/admin/leads/<uuid:lead_id>/", pipeline_api.lead_report, name="admin-lead"),
     path("api/admin/leads/<uuid:lead_id>/action/", pipeline_api.lead_action,
          name="admin-lead-action"),
+    path("api/admin/templates/", templates_api.templates, name="admin-templates"),
+    path("api/admin/templates/<uuid:template_id>/", templates_api.template_change,
+         name="admin-template"),
+    path("api/admin/templates/<uuid:template_id>/delete/", templates_api.template_delete,
+         name="admin-template-delete"),
     path("pitch/<uuid:poster_id>.jpg", pipeline_api.pitch_poster, name="pitch-poster"),
     # Sample websites for leads (public, unguessable id) and template previews (staff)
     path("mfano/<uuid:site_id>/", site_views.site_page, name="lead-site"),
