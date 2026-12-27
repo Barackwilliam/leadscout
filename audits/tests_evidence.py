@@ -105,6 +105,26 @@ class ExtractTests(TestCase):
             ev = engine.capture("https://example.co.tz")
         self.assertEqual(ev.error, "PageSpeed returned 429 RESOURCE_EXHAUSTED rateLimitExceeded")
 
+    def test_falls_back_to_the_last_phone_frame(self):
+        # A tiny real JPEG header: SOF0 says 206 x 412 pixels.
+        jpeg = (b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+                b"\xff\xc0\x00\x11\x08\x01\x9c\x00\xce\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01")
+        data = lighthouse(fullPageScreenshot=None,
+                          configSettings={"screenEmulation": {"width": 412, "height": 823}})
+        data["lighthouseResult"]["audits"]["final-screenshot"] = {"details": {
+            "data": "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()}}
+        ev = engine.extract(data)
+        self.assertTrue(ev.ok)
+        self.assertEqual((ev.width, ev.height), (412, 824))
+        # Only spots inside the first screen can be marked.
+        self.assertTrue(all(m["y"] < 100 for m in ev.marks))
+        self.assertEqual(len(ev.marks), 1)
+
+    def test_no_screenshot_says_so(self):
+        ev = engine.extract(lighthouse(fullPageScreenshot=None))
+        self.assertFalse(ev.ok)
+        self.assertIn("no screenshot", ev.error)
+
     def test_capture_never_raises(self):
         with mock.patch("audits.engine.evidence.fetch_lighthouse", side_effect=RuntimeError("429")):
             ev = engine.capture("https://example.co.tz")

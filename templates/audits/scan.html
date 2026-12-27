@@ -561,7 +561,15 @@ h1 span{color:var(--acc)}
   function toGate() { $("locked").scrollIntoView({behavior: "smooth", block: "center"}); setTimeout(function () { $("name").focus({preventScroll: true}); }, 500); }
   function drawEv(d) {
     var ev = d.evidence, box = $("evbox");
-    if (!ev || ev.status === "none" || ev.status === "failed") { stopEv(); box.hidden = true; linkIssues(null); return; }
+    if (!ev || ev.status === "none" || ev.status === "failed") {
+      stopEv(); box.hidden = true; linkIssues(null);
+      // Owner's check: open the page with ?photo-debug to see why a photo didn't come.
+      if (/[?&]photo-debug/.test(location.search)) {
+        box.hidden = false; $("ev-wait").hidden = true; $("ev-ready").hidden = true;
+        $("ev-sub").textContent = "Photo not available. Audit " + d.id + ": " + ((ev && (ev.reason || ev.status)) || "no photo started");
+      }
+      return;
+    }
     box.hidden = false;
     if (ev.status === "pending") { $("ev-wait").hidden = false; $("ev-ready").hidden = true; pollEv(d); return; }
     stopEv();

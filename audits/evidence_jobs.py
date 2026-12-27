@@ -100,7 +100,16 @@ def run(evidence_id: int) -> None:
     ev.width, ev.height = result.width, result.height
     ev.marks, ev.notes, ev.metrics = result.marks, result.notes, result.metrics
     ev.error = ""
-    ev.save()
+    try:
+        ev.save()
+    except Exception as exc:
+        # e.g. the database refusing a very large picture: record why rather
+        # than leaving the photo "pending" for ever.
+        logger.exception("Could not save evidence for audit %s", audit.pk)
+        Evidence.objects.filter(pk=ev.pk).update(
+            status=Evidence.Status.FAILED, finished_at=ev.finished_at,
+            error=f"Could not save the photo: {exc.__class__.__name__}"[:200])
+        return
 
     # Keep Google's own numbers next to the audit, for the admin side.
     if result.metrics and not audit.pagespeed:
