@@ -344,6 +344,27 @@ def make_site(lead: Lead, *, source: str = "auto") -> LeadSite | None:
     return site
 
 
+OWN_NOTE = "lead:"      # SiteTemplate.note of code uploaded for one lead only
+
+
+def own_site(lead: Lead, files: dict) -> LeadSite:
+    """Code William wrote for this one business (William, Dec 27: "nataka
+    niwaandalie code na kuweka kwenye ile website ya sample"). It is stored as a
+    switched-off template, so no other lead ever gets it, and the lead's sample
+    site keeps its link. Placeholders such as {{jina}} still work."""
+    note = f"{OWN_NOTE}{lead.pk}"
+    template = SiteTemplate.objects.filter(note=note).first()
+    if template is None:
+        template = SiteTemplate.objects.create(
+            name=f"{lead.business_name or 'Biashara'} (ya biashara hii tu)"[:120],
+            groups="zote", active=False, note=note)
+    save_files(template, files)
+    site, _ = LeadSite.objects.update_or_create(
+        lead=lead, defaults={"source": LeadSite.Source.TEMPLATE, "template": template,
+                             "html": ""})
+    return site
+
+
 def site_url(lead: Lead) -> str:
     from .pipeline_board import base_url
     try:

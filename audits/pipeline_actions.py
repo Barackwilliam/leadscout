@@ -123,6 +123,13 @@ def remake_site(lead_id, source: str):
         if source == "template":
             raise ActionError(note)
         return None
+    redraft(lead)
+    return site
+
+
+def redraft(lead):
+    """Rebuild a lead's unsent drafts so they carry its current sample site.
+    A lead that already got a message keeps it as it is."""
     with transaction.atomic():
         if lead.outreach.filter(status=Outreach.Status.DRAFT).exists() and \
                 not lead.outreach.exclude(status=Outreach.Status.DRAFT).exists():
@@ -131,4 +138,3 @@ def remake_site(lead_id, source: str):
                 lead.status = Lead.Status.AUDITED
                 lead.save(update_fields=["status", "updated_at"])
             drafts.make_drafts(lead)
-    return site

@@ -6,6 +6,7 @@ uploaded from Manage → Wateja instead of scan's admin.
   POST /api/admin/templates/               new: name, groups, active, zip (multipart)
   POST /api/admin/templates/<id>/          change: any of name, groups, active, zip
   POST /api/admin/templates/<id>/delete/   delete (sites made from it fall back to built-in)
+  POST /api/admin/leads/<id>/site/         code for one business only: zip (multipart)
 """
 
 from django.http import JsonResponse
@@ -16,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from . import sites
 from .admin_api import _authorised
-from .models import LeadSite, SiteTemplate
+from .models import Lead, LeadSite, SiteTemplate
 
 GROUPS = ("hotels", "food", "health", "shops", "offices", "schools", "trades")
 
@@ -73,7 +74,8 @@ def templates(request):
     if not _authorised(request):
         return _forbidden()
     if request.method == "GET":
-        return JsonResponse({"templates": [template_dict(t) for t in SiteTemplate.objects.all()],
+        shared = SiteTemplate.objects.exclude(note__startswith=sites.OWN_NOTE)
+        return JsonResponse({"templates": [template_dict(t) for t in shared],
                              "groups": list(GROUPS)})
     if request.method != "POST":
         return JsonResponse({"error": "method"}, status=405)
@@ -110,3 +112,26 @@ def template_delete(request, template_id):
     LeadSite.objects.filter(template=t).update(source=LeadSite.Source.BUILTIN, template=None)
     t.delete()
     return JsonResponse({"deleted": True})
+
+
+@csrf_exempt
+@require_POST
+@never_cache
+def lead_site_upload(request, lead_id):
+    """Upload code made for this one business as its sample site, then rebuild
+    its unsent drafts so they carry it."""
+    if not _authorised(request):
+        return _forbidden()
+    from . import pipeline_actions, pipeline_board
+    lead = get_object_or_404(Lead, pk=lead_id)
+    upload = request.FILES.get("zip")
+    if upload is None:
+        return JsonResponse({"error": "pakia zip ya tovuti ya biashara hii"}, status=400)
+    try:
+        files = sites.read_zip(upload.read())
+    except sites.TemplateError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    sites.own_site(lead, files)
+    pipeline_actions.redraft(lead)
+    lead.refresh_from_db()
+    return JsonResponse(pipeline_board.lead_report(lead))

@@ -126,8 +126,13 @@ def _check_transport(fr) -> List[Finding]:
 def _check_mobile(soup, html) -> List[Finding]:
     out = []
     viewport = soup.find("meta", attrs={"name": re.compile("^viewport$", re.I)})
+    # Google's "separate mobile URLs" pattern: the desktop page points phones to
+    # their own site (YouTube sends them to m.youtube.com). That is built for
+    # phones, just not on this page (William, Dec 27: youtube.com scan).
+    mobile_twin = soup.find("link", rel=lambda r: r and "alternate" in r,
+                            media=re.compile(r"max-width", re.I))
 
-    if not viewport:
+    if not viewport and not mobile_twin:
         out.append(Finding(
             code="no_viewport", bucket=MOBILE, severity=CRITICAL, penalty=55,
             title="The site isn't built for phones",
@@ -135,7 +140,7 @@ def _check_mobile(soup, html) -> List[Finding]:
                    "desktop page down. Visitors have to pinch and zoom to read anything.",
             fix="Add a responsive viewport and rebuild the layout mobile-first.",
         ))
-    else:
+    elif viewport:
         content = (viewport.get("content") or "").lower()
         if "user-scalable=no" in content or "maximum-scale=1" in content:
             out.append(Finding(
