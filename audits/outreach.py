@@ -283,7 +283,9 @@ def make_drafts(lead: Lead) -> list:
     poster = _site_url(lead) or _poster_url(lead)
 
     created = []
-    if wa_number:
+    if wa_number and lead.no_whatsapp:
+        created.append(_sms_draft(lead, wa_number))
+    elif wa_number:
         created.append(Outreach.objects.create(
             lead=lead, channel=Outreach.Channel.WHATSAPP, to_address=wa_number,
             body=_assemble(lead, opening, benefits, has_site, "whatsapp"), preview_url=poster,
@@ -300,8 +302,69 @@ def make_drafts(lead: Lead) -> list:
     return created
 
 
+def sms_body(lead: Lead) -> str:
+    """A short text for a number that isn't on WhatsApp: two SMS at most.
+    William, Dec 28: "namba nyingi sio za WhatsApp"."""
+    name = lead.business_name or _domain(lead.website)
+    site = _site_url(lead)
+    what = ("tovuti mpya" if lead.website else "tovuti yenu")
+    lines = [f"Habari {name}, mimi ni {sender_name()} wa JamiiTek."]
+    if site:
+        lines.append(f"Tumewaandalia bure mfano wa {what}: {site}")
+    else:
+        lines.append(f"Tunaweza kuwaandalia bure mfano wa {what}.")
+    lines.append(f"Mkipenda jibu NDIYO au piga {_our_phone()}. Kuacha jibu ACHA.")
+    return " ".join(lines)
+
+
+def _sms_draft(lead: Lead, number: str) -> Outreach:
+    return Outreach.objects.create(lead=lead, channel=Outreach.Channel.SMS, to_address=number,
+                                   body=sms_body(lead), preview_url=_site_url(lead))
+
+
+def call_script(lead: Lead) -> str:
+    """What to say on a phone call, in a few lines."""
+    name = lead.business_name or "biashara yenu"
+    place = f" hapa {lead.city}" if lead.city else ""
+    site = _site_url(lead)
+    lines = [
+        f"1. Habari, naongea na {name}? Mimi ni {sender_name()} kutoka JamiiTek, Dar es Salaam.",
+        (f"2. Tumeiona biashara yenu kwenye ramani ya mtandaoni{place}, lakini hatukupata tovuti yenu."
+         if not lead.website else
+         f"2. Tumeikagua tovuti yenu na kuona mambo machache yanayowapotezea wateja."),
+        "3. Tumewaandalia bure mfano wa tovuti ili mwone itakavyokuwa. Hamlipii chochote kuiona.",
+        ("4. Niwatumie link kwa SMS au WhatsApp? Ni namba gani nzuri?" if site else
+         "4. Niwatumie mfano huo kwa SMS au WhatsApp? Ni namba gani nzuri?"),
+        "5. Wakisema hapana: Asante sana kwa muda wenu, siku njema. (Bonyeza 'Ameomba tusimtumie tena'.)",
+    ]
+    return "\n".join(lines)
+
+
+def switch_to_sms(lead: Lead) -> list:
+    """The number isn't on WhatsApp: drop its unsent WhatsApp draft and draft an
+    SMS to the same number instead. Returns the new rows."""
+    lead.no_whatsapp = True
+    lead.save(update_fields=["no_whatsapp", "updated_at"])
+    if lead.opted_out:
+        return []
+    numbers = list(lead.outreach.filter(channel=Outreach.Channel.WHATSAPP,
+                                        status=Outreach.Status.DRAFT)
+                   .values_list("to_address", flat=True))
+    lead.outreach.filter(channel=Outreach.Channel.WHATSAPP, status=Outreach.Status.DRAFT).delete()
+    number = (numbers[0] if numbers else "") or tz_mobile(lead.whatsapp) or tz_mobile(lead.phone)
+    if not number or lead.outreach.filter(channel=Outreach.Channel.SMS).exists():
+        return []
+    created = [_sms_draft(lead, number)]
+    if lead.status in (Lead.Status.DISCOVERED, Lead.Status.AUDITED, Lead.Status.PREVIEW_READY):
+        lead.status = Lead.Status.DRAFTED
+        lead.save(update_fields=["status", "updated_at"])
+    return created
+
+
 def send_link(outreach: Outreach) -> str:
-    """wa.me or mailto link that opens the draft ready to send by hand."""
+    """wa.me, sms: or mailto link that opens the draft ready to send by hand."""
+    if outreach.channel == Outreach.Channel.SMS and outreach.to_address:
+        return f"sms:+{outreach.to_address}?body={quote(outreach.body)}"
     if outreach.channel == Outreach.Channel.WHATSAPP and outreach.to_address:
         return f"https://wa.me/{outreach.to_address}?text={quote(outreach.body)}"
     if outreach.channel == Outreach.Channel.EMAIL and outreach.to_address:
