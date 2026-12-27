@@ -314,6 +314,11 @@ start the next.
 - **The scanner is a public URL fetcher.** `fetcher.py` blocks private IP ranges
   for a reason. Don't remove that guard.
 - **PageSpeed is slow.** 20–40s per call. It never runs in a web request.
+  The public scan's phone photo (`engine/evidence.py`, `evidence_jobs.py`)
+  calls it from a background thread after the score is shown, at most 2 at a
+  time, and the page polls `/scan/evidence/<id>/`. Turn it off with
+  `SCAN_EVIDENCE_ENABLED=False` in settings. Without `PAGESPEED_API_KEY` the
+  shared free quota runs out fast and the photo simply doesn't appear.
 - **Rate limiting is in-memory.** Fine on one instance. If you ever scale to two
   workers, move it to Redis or the database.
 - **Cold email abroad has legal rules.** GDPR in the EU, CAN-SPAM in the US.

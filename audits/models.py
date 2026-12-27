@@ -192,6 +192,43 @@ class Audit(models.Model):
         return obj
 
 
+class Evidence(models.Model):
+    """Photo evidence for one audit: a real phone screenshot from Google
+    PageSpeed with each problem marked on it (engine/evidence.py).
+
+    Made in the background after a public scan, because Google takes 20-40 s.
+    The picture is stored in the database itself, so it needs no file storage
+    and no paid service; a full-page phone screenshot is usually 50-400 KB.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        READY = "ready", "Ready"
+        FAILED = "failed", "Failed"
+
+    audit = models.OneToOneField(Audit, related_name="evidence", on_delete=models.CASCADE)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    error = models.CharField(max_length=200, blank=True)
+
+    image = models.BinaryField(blank=True, default=b"")
+    mime = models.CharField(max_length=20, blank=True)
+    width = models.PositiveIntegerField(default=0)
+    height = models.PositiveIntegerField(default=0)
+
+    marks = models.JSONField(default=list, blank=True)
+    notes = models.JSONField(default=list, blank=True)
+    metrics = models.JSONField(default=dict, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name_plural = "evidence"
+
+    def __str__(self):
+        return f"Evidence for {self.audit_id} ({self.status})"
+
+
 class Preview(models.Model):
     """A single rebuilt hero section, published at a shareable URL.
 

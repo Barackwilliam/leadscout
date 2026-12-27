@@ -14,6 +14,8 @@ urlpatterns = [
     path("", web_views.home, name="scan-page"),
     path("scan/run/", web_views.scan, name="web-scan"),
     path("scan/unlock/", web_views.unlock, name="web-unlock"),
+    path("scan/evidence/<uuid:audit_id>/", web_views.evidence_status, name="web-evidence"),
+    path("scan/evidence/<uuid:audit_id>/photo", web_views.evidence_photo, name="web-evidence-photo"),
     path("api/scan/", views.public_scan, name="public-scan"),
     path("p/<slug:slug>/", views.preview_page, name="preview"),
 
