@@ -94,6 +94,17 @@ class ExtractTests(TestCase):
         self.assertFalse(engine.extract(lighthouse(fullPageScreenshot={"screenshot": {
             "data": "data:text/html;base64,PGI+", "width": 1, "height": 1}})).ok)
 
+    def test_psi_no_error_code_is_not_a_failure(self):
+        self.assertTrue(engine.extract(lighthouse(runtimeError={"code": "NO_ERROR", "message": ""})).ok)
+
+    def test_failure_reason_is_kept(self):
+        resp = mock.Mock(status_code=429)
+        resp.json.return_value = {"error": {"status": "RESOURCE_EXHAUSTED",
+                                            "errors": [{"reason": "rateLimitExceeded"}]}}
+        with mock.patch("audits.engine.evidence.requests.get", return_value=resp):
+            ev = engine.capture("https://example.co.tz")
+        self.assertEqual(ev.error, "PageSpeed returned 429 RESOURCE_EXHAUSTED rateLimitExceeded")
+
     def test_capture_never_raises(self):
         with mock.patch("audits.engine.evidence.fetch_lighthouse", side_effect=RuntimeError("429")):
             ev = engine.capture("https://example.co.tz")
@@ -206,6 +217,11 @@ class EvidenceViewTests(TestCase):
         self.assertEqual(self.client.get(f"/scan/evidence/{self.audit.id}/").status_code, 404)
         self.assertEqual(self.client.get(f"/scan/evidence/{self.audit.id}/photo").status_code, 404)
         self.assertEqual(self.client.get("/scan/evidence/not-a-uuid/").status_code, 404)
+
+    def test_failed_photo_says_why(self):
+        Evidence.objects.filter(audit=self.audit).update(status="failed", error="PageSpeed returned 403")
+        self.assertEqual(self.client.get(f"/scan/evidence/{self.audit.id}/").json(),
+                         {"status": "failed", "reason": "PageSpeed returned 403"})
 
     def test_pending_photo_has_no_picture_yet(self):
         Evidence.objects.filter(audit=self.audit).update(status="pending")

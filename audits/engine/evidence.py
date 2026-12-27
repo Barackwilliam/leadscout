@@ -121,7 +121,13 @@ def fetch_lighthouse(url: str, *, api_key: str = "", strategy: str = "mobile") -
         params["key"] = api_key
     resp = requests.get(ENDPOINT, params=params, timeout=TIMEOUT)
     if resp.status_code != 200:
-        raise RuntimeError(f"PageSpeed returned {resp.status_code}")
+        reason = ""
+        try:
+            err = resp.json().get("error") or {}
+            reason = (err.get("status") or "") + " " + ((err.get("errors") or [{}])[0].get("reason") or "")
+        except Exception:
+            pass
+        raise RuntimeError(f"PageSpeed returned {resp.status_code} {reason.strip()}".strip())
     return resp.json()
 
 
@@ -181,8 +187,12 @@ def extract(psi: dict) -> Evidence:
     """Turn a PageSpeed response into a photo with marks. Never raises."""
     ev = Evidence()
     lhr = (psi or {}).get("lighthouseResult") or {}
-    if lhr.get("runtimeError", {}).get("code"):
-        ev.error = "Google could not load the page"
+    if not lhr:
+        ev.error = "PageSpeed sent no Lighthouse result"
+        return ev
+    runtime = (lhr.get("runtimeError") or {}).get("code")
+    if runtime and runtime != "NO_ERROR":
+        ev.error = f"Google could not load the page ({runtime})"[:200]
         return ev
 
     shot = lhr.get("fullPageScreenshot") or {}
@@ -190,7 +200,8 @@ def extract(psi: dict) -> Evidence:
     image, mime = _decode_image(shot_img.get("data", ""))
     width, height = int(shot_img.get("width") or 0), int(shot_img.get("height") or 0)
     if not image or not width or not height:
-        ev.error = "No screenshot came back"
+        ev.error = ("No screenshot came back" if shot else
+                    "PageSpeed sent no full-page screenshot")
         return ev
     if len(image) > MAX_IMAGE_BYTES:
         ev.error = "Screenshot too large"
@@ -317,5 +328,5 @@ def capture(url: str, *, api_key: str = "") -> Evidence:
         return Evidence(error="Google took too long to load the page")
     except Exception as exc:
         logger.warning("PageSpeed evidence failed for %s: %s", url, exc)
-        return Evidence(error="Google could not check the page right now")
+        return Evidence(error=str(exc)[:200] or "Google could not check the page right now")
     return extract(data)
