@@ -18,8 +18,8 @@ from typing import List, Optional
 
 from bs4 import BeautifulSoup
 
-from . import ai_notes, heuristics, pagespeed
-from .fetcher import FetchError, fetch
+from . import ai_notes, heuristics, pagespeed, readability
+from .fetcher import BROWSER_USER_AGENT, FetchError, fetch
 from .scorer import ScoreCard, score
 
 logger = logging.getLogger(__name__)
@@ -46,6 +46,10 @@ class AuditReport:
 
     fetch_ms: int = 0
     total_ms: int = 0
+    # A cookie wall or robot check stood in front of the page ("cookie"/"robot").
+    blocked: str = ""
+    # The page is drawn by JavaScript, so only head-level checks were counted.
+    limited: bool = False
 
     def as_dict(self) -> dict:
         return {
@@ -67,7 +71,19 @@ class AuditReport:
             "business_guess": self.business_guess,
             "fetch_ms": self.fetch_ms,
             "total_ms": self.total_ms,
+            "blocked": self.blocked,
+            "limited": self.limited,
         }
+
+
+BLOCKED_ERRORS = {
+    "cookie": "This site showed us a cookie consent page instead of the site itself, "
+              "so we can't give it a fair score.",
+    "robot": "This site only lets real browsers in (it showed a robot check), "
+             "so we can't give it a fair score.",
+}
+LIMITED_HEADLINE = ("This site draws its pages with JavaScript, so this check covers "
+                    "only what loads first: security, Google basics and speed.")
 
 
 def run(url: str, *, depth: str = QUICK, business_name: str = "",
@@ -83,11 +99,33 @@ def run(url: str, *, depth: str = QUICK, business_name: str = "",
         report.total_ms = int((time.perf_counter() - started) * 1000)
         return report
 
+    # Big sites hand robots an empty shell or a cookie wall. Look once more as
+    # a phone browser before judging anything (William, Dec 27: youtube.com 59).
+    if readability.blocked_reason(fr) or readability.js_built(fr):
+        try:
+            second = fetch(url, user_agent=BROWSER_USER_AGENT)
+        except FetchError:
+            second = None
+        if readability.richer(fr, second):
+            fr = second
+
     report.url = fr.url
     report.fetch_ms = fr.elapsed_ms
 
+    blocked = readability.blocked_reason(fr)
+    if blocked:
+        report.blocked = blocked
+        report.error = BLOCKED_ERRORS[blocked]
+        report.total_ms = int((time.perf_counter() - started) * 1000)
+        return report
+
     findings = heuristics.run_all(fr)
+    if readability.js_built(fr):
+        report.limited = True
+        findings = [f for f in findings if f.code not in readability.CONTENT_CODES]
     card = score(findings)
+    if report.limited:
+        card.headline = LIMITED_HEADLINE
 
     report.findings = findings
     report.scorecard = card
