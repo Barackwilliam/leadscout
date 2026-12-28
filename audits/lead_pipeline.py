@@ -233,6 +233,7 @@ def check(state: PipelineState) -> int:
         )
         audit = Audit.from_report(report, lead=lead)
         audit.save()
+        lead.photos = list(report.photos or [])
         if report.ok and report.scorecard:
             lead.latest_score = report.scorecard.overall
             lead.opportunity = report.scorecard.opportunity
@@ -261,6 +262,37 @@ def check(state: PipelineState) -> int:
             lead.opportunity = 75
             lead.pipeline_note = f"Tovuti haifunguki ({(report.error or '')[:80]})"
         lead.save()
+    return len(leads)
+
+
+PHOTOS_PER_STEP = 2
+PHOTO_STATUSES = [Lead.Status.AUDITED, Lead.Status.PREVIEW_READY, Lead.Status.DRAFTED,
+                  Lead.Status.CONTACTED, Lead.Status.REPLIED]
+
+
+def fill_photos(state: PipelineState) -> int:
+    """Look for photos on the sites of leads checked before photos were kept.
+
+    William, Dec 28 2026: use the business's own photos in its sample site.
+    A couple a step, so the free plan isn't kept busy.
+    """
+    from .engine import photos as photo_finder
+    from .engine.fetcher import FetchError, fetch
+    from bs4 import BeautifulSoup
+
+    leads = list(Lead.objects.filter(photos__isnull=True, status__in=PHOTO_STATUSES)
+                 .exclude(website="").order_by("-opportunity", "created_at")[:PHOTOS_PER_STEP])
+    for lead in leads:
+        try:
+            fr = fetch(lead.website)
+            found = photo_finder.find_photos(BeautifulSoup(fr.html, "html.parser"), fr.url)
+        except FetchError:
+            found = []
+        except Exception:
+            logger.exception("Photo search failed for lead %s", lead.pk)
+            found = []
+        lead.photos = found
+        lead.save(update_fields=["photos", "updated_at"])
     return len(leads)
 
 
@@ -352,13 +384,13 @@ def run_step(*, force=False) -> str:
     if not claim(force=force):
         return ""
     summary, error = "", ""
-    counts = {"found": 0, "overture": 0, "checked": 0, "drafts": 0, "posters": 0}
+    counts = {"found": 0, "overture": 0, "checked": 0, "photos": 0, "drafts": 0, "posters": 0}
     try:
         state = PipelineState.load()
         _reset_day(state)
         from . import overture_feed
         for name, stage in (("overture", overture_feed.promote), ("found", find),
-                            ("checked", check),
+                            ("checked", check), ("photos", fill_photos),
                             ("drafts", draft), ("posters", poster)):
             try:
                 counts[name] = stage(state)
@@ -368,7 +400,7 @@ def run_step(*, force=False) -> str:
                 logger.exception("Pipeline stage %s failed", name)
                 error += f"{name}: {exc.__class__.__name__}: {str(exc)[:200]}. "
         summary = (f"overture {counts['overture']}, found {counts['found']}, "
-                   f"checked {counts['checked']}, "
+                   f"checked {counts['checked']}, photos {counts['photos']}, "
                    f"drafts {counts['drafts']}, posters {counts['posters']}")
         return summary
     finally:

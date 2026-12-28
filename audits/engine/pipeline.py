@@ -18,7 +18,7 @@ from typing import List, Optional
 
 from bs4 import BeautifulSoup
 
-from . import ai_notes, heuristics, pagespeed, readability
+from . import ai_notes, heuristics, pagespeed, photos, readability
 from .fetcher import BROWSER_USER_AGENT, FetchError, fetch
 from .scorer import ScoreCard, score
 
@@ -50,6 +50,8 @@ class AuditReport:
     blocked: str = ""
     # The page is drawn by JavaScript, so only head-level checks were counted.
     limited: bool = False
+    # The business's own photos found on the page (engine/photos.py).
+    photos: List[str] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return {
@@ -134,6 +136,10 @@ def run(url: str, *, depth: str = QUICK, business_name: str = "",
     soup = BeautifulSoup(fr.html, "html.parser")
     title = soup.find("title")
     report.page_title = title.get_text(strip=True)[:200] if title else ""
+    try:
+        report.photos = photos.find_photos(soup, fr.url)
+    except Exception:
+        logger.exception("Photo search failed - continuing without photos.")
 
     if depth in (STANDARD, DEEP):
         try:
