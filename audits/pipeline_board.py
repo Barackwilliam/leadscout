@@ -133,6 +133,8 @@ def lead_report(lead: Lead) -> dict:
         "audit": None,
         "actions": ACTIONS,
         "call_script": drafts.call_script(lead) if (lead.phone or lead.whatsapp) else "",
+        # The business's own photos from its website, for its sample site.
+        "photos": list(lead.photos or []),
     })
     if audit:
         findings = sorted((f for f in (audit.findings or []) if f.get("penalty", 0) > 0),

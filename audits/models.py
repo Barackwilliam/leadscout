@@ -55,6 +55,9 @@ class Lead(models.Model):
     pipeline_note = models.CharField(max_length=255, blank=True, default="")
     # The website was guessed from the email's own domain (the listing had none).
     website_from_email = models.BooleanField(default=False)
+    # Photo addresses from the business's own website, for its sample site
+    # (William, Dec 28 2026). None = not looked yet, [] = looked, none found.
+    photos = models.JSONField(null=True, blank=True, default=None)
 
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DISCOVERED)
     source = models.CharField(max_length=20, choices=Source.choices, default=Source.MANUAL)
