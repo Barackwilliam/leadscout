@@ -1,10 +1,10 @@
 /* Salamu ya Mwaka Mpya 2027: fataki na ujumbe mfupi juu ya ukurasa, mara moja kwa kila kikao cha kivinjari.
-   Template inapakia faili hili tarehe 1 Januari 2027 tu (saa za Dar es Salaam); ukaguzi ulio hapa chini ni akiba,
+   Template inapakia faili hili tarehe 1 hadi 7 Januari 2027 tu (saa za Dar es Salaam); ukaguzi ulio hapa chini ni akiba,
    kwa hiyo ukurasa ulioachwa wazi unaacha kuionyesha siku ikiisha. Hakuna maktaba: canvas moja na CSS kidogo.
    Rangi, jina na ujumbe vinatoka kwenye data-ny-* za tag ya <script>. */
 (function () {
   var START = Date.UTC(2026, 11, 31, 21, 0, 0);        // 1 Jan 2027 00:00 EAT
-  var END = Date.UTC(2027, 0, 1, 21, 0, 0);            // 2 Jan 2027 00:00 EAT
+  var END = Date.UTC(2027, 0, 7, 21, 0, 0);            // 8 Jan 2027 00:00 EAT (wiki 1)
   var now = Date.now();
   if (now < START || now >= END) return;
   var tag = document.querySelector("script[data-ny-name]");

@@ -121,7 +121,7 @@ Majina tu, bila values. Values zinakaa kwenye `.env` / Render → Environment (`
 
 ## ✅ Hali ilivyo sasa
 Imekamilika:
-- Salamu ya Mwaka Mpya 2027 (fataki + kadi, SW/EN, mara moja kwa kila kikao, inajifunga baada ya sekunde 8): `audits/static/jt/js/newyear.js`, inapakiwa na `templates/audits/scan.html` (si preview). Template inaipakia tarehe 1 Jan 2027 tu (saa za EAT), JS inajizima 2 Jan 00:00 EAT; ondoa baada ya siku hiyo.
+- Salamu ya Mwaka Mpya 2027 (fataki + kadi, SW/EN, mara moja kwa kila kikao, inajifunga baada ya sekunde 8): `audits/static/jt/js/newyear.js`, inapakiwa na `templates/audits/scan.html` (si preview). Template inaipakia tarehe 1-7 Jan 2027 tu (saa za EAT, wiki 1 kwa ombi la mmiliki), JS inajizima 8 Jan 00:00 EAT; ondoa baada ya hapo.
 - Ukurasa wa umma wa scan (bure: alama + matatizo 3; jina + WhatsApp/email = ripoti kamili, inakuwa Contact iliyothibitishwa)
 - Picha ya simu yenye kila tatizo limewekwa alama (evidence), na sababu picha ikishindwa
 - Pipeline ya nyuma: tafuta (OSM + Overture) → kagua → rasimu (EN) → posta ya Studio → tovuti ya mfano

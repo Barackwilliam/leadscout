@@ -771,6 +771,6 @@ h1 span{color:var(--acc)}
 </script>
 <script src="{% static 'jt/jt-nav.js' %}" defer></script>
 {# Salamu ya Mwaka Mpya: inapakiwa tarehe 1 Jan 2027 tu (saa za Dar es Salaam) #}
-{% now "Ymd" as ny_today %}{% if ny_today == "20270101" %}<script src="{% static 'jt/js/newyear.js' %}" data-ny-name="JamiiTek Scan" defer></script>{% endif %}
+{% now "Ymd" as ny_today %}{% if ny_today >= "20270101" and ny_today <= "20270107" %}<script src="{% static 'jt/js/newyear.js' %}" data-ny-name="JamiiTek Scan" defer></script>{% endif %}
 </body>
 </html>
