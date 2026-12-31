@@ -15,10 +15,13 @@ ujumbe unavyotengenezwa"):
      a site that doesn't open) in plain words, tied to what it costs them.
   3. The free sample poster made for them by JamiiTek Studio, when there is one.
   4. Three short lines on what they would get.
-  5. One easy ask: reply NDIYO.
-  6. Signature, then the opt-out line (reply ACHA).
+  5. One easy ask: reply YES.
+  6. Signature, then the opt-out line (reply STOP).
 
-Messages are in Kiswahili and only state what we know.
+Messages are in English (Dec 31 2026, William: "weka tu ujumbe uwe kingereza
+na uwe wa namna hii", with his sample) and only state what we know. The
+businesses come from OpenStreetMap and Overture, so the message says "online
+maps", never "Google Maps".
 """
 
 from __future__ import annotations
@@ -35,25 +38,36 @@ from .models import Lead, Outreach
 
 logger = logging.getLogger(__name__)
 
-OPT_OUT_SW = "Usipohitaji ujumbe zaidi kutoka kwetu, jibu ACHA."
-ASK_SW = "Mkipenda, jibu NDIYO nikutumie maelezo zaidi. Kuongea nasi ni bure."
+OPT_OUT = "If you'd prefer not to hear from us again, just reply STOP."
+
+
+def _ask(channel: str) -> str:
+    # WhatsApp bolds *one* star; an email shows stars as they are.
+    word = "*YES*" if channel == "whatsapp" else "YES"
+    return (f"If you're interested, simply reply {word} and I'll send you more information. "
+            "There's no charge for the discussion.")
+
 
 # What a customer would type into Google, per kind of business.
 SEARCH_PHRASES = {
-    "hotel": "hoteli {city}", "guest_house": "guest house {city}", "hostel": "hostel {city}",
-    "motel": "lodge {city}", "apartment": "apartment {city}",
-    "restaurant": "mgahawa {city}", "cafe": "cafe {city}", "fast_food": "chakula {city}",
-    "bar": "baa {city}", "ice_cream": "ice cream {city}",
-    "clinic": "kliniki {city}", "dentist": "daktari wa meno {city}", "pharmacy": "pharmacy {city}",
-    "doctors": "daktari {city}", "hospital": "hospitali {city}",
-    "veterinary": "daktari wa mifugo {city}",
-    "school": "shule {city}", "college": "chuo {city}", "kindergarten": "shule ya awali {city}",
-    "driving_school": "driving school {city}", "language_school": "kozi ya lugha {city}",
+    "hotel": "hotels in {city}", "guest_house": "guest houses in {city}",
+    "hostel": "hostels in {city}", "motel": "lodges in {city}",
+    "apartment": "apartments in {city}",
+    "restaurant": "restaurants in {city}", "cafe": "cafes in {city}",
+    "fast_food": "fast food in {city}", "bar": "bars in {city}",
+    "ice_cream": "ice cream in {city}",
+    "clinic": "clinics in {city}", "dentist": "dentists in {city}",
+    "pharmacy": "pharmacies in {city}", "doctors": "doctors in {city}",
+    "hospital": "hospitals in {city}", "veterinary": "vets in {city}",
+    "school": "schools in {city}", "college": "colleges in {city}",
+    "kindergarten": "nursery schools in {city}", "driving_school": "driving schools in {city}",
+    "language_school": "language courses in {city}",
 }
 GROUP_PHRASES = {
-    "hotels": "hoteli {city}", "food": "mgahawa {city}", "health": "kliniki {city}",
-    "shops": "duka {city}", "offices": "huduma {city}", "schools": "shule {city}",
-    "trades": "fundi {city}",
+    "hotels": "places to stay in {city}", "food": "restaurants in {city}",
+    "health": "clinics in {city}", "shops": "shops in {city}",
+    "offices": "services in {city}", "schools": "schools in {city}",
+    "trades": "repair services in {city}",
 }
 
 # Kiswahili names for the kinds of business, for posters and messages.
@@ -71,19 +85,21 @@ GROUP_SW = {
     "offices": "Ofisi", "schools": "Shule", "trades": "Fundi",
 }
 
-BENEFITS_NO_SITE = ("Picha na huduma zenu", "Kitufe cha WhatsApp na simu", "Ramani ya kuwafikia")
-BENEFITS_WEAK_SITE = ("Inafunguka haraka kwenye simu", "Inaonekana vizuri Google",
-                      "Kitufe cha WhatsApp kwa wateja")
+BENEFITS_NO_SITE = ("Photos and details of your products and services",
+                    "WhatsApp and call buttons",
+                    "A map showing customers how to find you")
+BENEFITS_WEAK_SITE = ("Fast loading on phones", "Easy for customers to find on Google",
+                      "A WhatsApp button for customers")
 
-OPENING_SW_SYSTEM = """Unaandika aya moja ya ujumbe wa WhatsApp kutoka JamiiTek (kampuni ndogo ya
-tovuti, Dar es Salaam) kwenda kwa mmiliki wa biashara ambaye tovuti yake ina matatizo.
+OPENING_SYSTEM = """You write one paragraph of a WhatsApp message from JamiiTek (a small web
+agency in Dar es Salaam) to the owner of a business whose website has problems.
 
-Andika aya MOJA tu, sentensi 2 au 3, kwa Kiswahili rahisi na cha heshima:
-- Anza na "Tumefanya ukaguzi wa bure wa tovuti yenu" na taja alama (kati ya 100) mara moja.
-- Kisha taja tatizo MOJA linalomgharimu wateja zaidi, kwa maneno ya kawaida, na matokeo yake
-  kwa mteja (k.m. "mteja anayefungua kwa simu anaondoka kabla ukurasa haujafunguka").
-- Usitumie maneno ya kitaalamu (viewport, SEO, meta tag, schema, LCP).
-- Usibuni tatizo lisilo kwenye orodha. Usitaje bei. Usisalimie. Usiweke sahihi. Bila emoji.
+Write ONE paragraph only, 2 or 3 sentences, in plain, polite English:
+- Start with "We ran a free check of your website" and give the score (out of 100) once.
+- Then name the ONE problem that costs them the most customers, in everyday words, and what it
+  means for a customer (e.g. "a customer opening it on a phone leaves before the page loads").
+- No technical words (viewport, SEO, meta tag, schema, LCP).
+- Don't invent a problem that isn't in the list. No prices. No greeting. No signature. No emoji.
 """
 
 
@@ -138,55 +154,56 @@ def search_phrase(lead: Lead) -> str:
 def _poster_line(poster_url: str, *, has_site: bool) -> str:
     if not poster_url:
         return ""
-    what = "tovuti mpya inavyoweza kuonekana" if has_site else "mnavyoweza kuonekana mtandaoni"
-    return f"Tumewaandalia bure mfano wa jinsi {what}:\n{poster_url}"
+    what = "your new website could look" if has_site else "your business could look online"
+    return f"We've prepared a free example of how {what}. You can view it here:\n\n{poster_url}"
 
 
 def _bullets(items) -> str:
-    return "\n".join(f"• {x}" for x in items)
+    return "\n\n".join(f"• {x}" for x in items)
 
 
 # --- the one thing we noticed ----------------------------------------------
 
 def _no_site_opening(lead: Lead) -> str:
-    place = f" hapa {lead.city}" if lead.city else ""
+    place = f" in {lead.city}" if lead.city else ""
     return (
-        f"Mimi ni {sender_name()} kutoka JamiiTek, Dar es Salaam. Tumeiona biashara yenu kwenye "
-        f"ramani ya mtandaoni{place}, lakini hatukupata tovuti yenu. Mtu anayetafuta "
-        f"\"{search_phrase(lead)}\" kwenye Google leo hawaoni, na anaishia kwa washindani."
+        f"My name is {sender_name()} from JamiiTek, based in Dar es Salaam. We came across your "
+        f"business on online maps{place}, but couldn't find your website. This means that when "
+        f"someone searches for \"{search_phrase(lead)}\" on Google today, they may not find your "
+        "business and could end up choosing your competitors instead."
     )
 
 
 def _weak_site_fallback(lead: Lead, audit) -> str:
     findings = [f for f in (audit.findings or []) if f.get("penalty", 0) > 0]
     return (
-        f"Tumefanya ukaguzi wa bure wa tovuti yenu ({_domain(lead.website)}) na imepata alama "
-        f"{audit.overall} kati ya 100. Tumeona mambo {len(findings)} yanayoweza kuwafanya wateja "
-        "waondoke kabla ya kuwasiliana nanyi."
+        f"We ran a free check of your website ({_domain(lead.website)}) and it scored "
+        f"{audit.overall} out of 100. We found {len(findings)} things that could make customers "
+        "leave before they get in touch with you."
     )
 
 
 def _weak_site_opening(lead: Lead, audit) -> str:
-    lines = [f"Biashara: {lead.business_name or _domain(lead.website)}",
-             f"Tovuti: {_domain(lead.website)}",
-             f"Alama: {audit.overall}/100", "Matatizo yaliyothibitishwa:"]
+    lines = [f"Business: {lead.business_name or _domain(lead.website)}",
+             f"Website: {_domain(lead.website)}",
+             f"Score: {audit.overall}/100", "Confirmed problems:"]
     for f in (audit.findings or []):
         if f.get("penalty", 0) > 0:
             lines.append(f"- [{f.get('severity', '')}] {f.get('title', '')}. {f.get('detail', '')}")
     out = ai_notes._call(
-        [{"role": "system", "content": OPENING_SW_SYSTEM},
-         {"role": "user", "content": "\n".join(lines[:16]) + "\n\nAndika aya."}],
+        [{"role": "system", "content": OPENING_SYSTEM},
+         {"role": "user", "content": "\n".join(lines[:16]) + "\n\nWrite the paragraph."}],
         temperature=0.4, max_tokens=200,
     )
     para = out or _weak_site_fallback(lead, audit)
-    return f"Mimi ni {sender_name()} kutoka JamiiTek, Dar es Salaam. {para.strip()}"
+    return f"My name is {sender_name()} from JamiiTek, based in Dar es Salaam. {para.strip()}"
 
 
 def _dead_site_opening(lead: Lead) -> str:
     return (
-        f"Mimi ni {sender_name()} kutoka JamiiTek, Dar es Salaam. Tumejaribu kufungua tovuti yenu "
-        f"({_domain(lead.website)}) lakini haikufunguka. Mteja anayewatafuta mtandaoni anaishia "
-        "kwenye ukurasa wa hitilafu na kuondoka."
+        f"My name is {sender_name()} from JamiiTek, based in Dar es Salaam. We tried to open your "
+        f"website ({_domain(lead.website)}) but it didn't load. A customer looking for you online "
+        "lands on an error page and leaves."
     )
 
 
@@ -213,28 +230,28 @@ def _site_url(lead: Lead) -> str:
 
 
 def _site_line(site_url: str, *, has_site: bool) -> str:
-    what = "mfano wa tovuti mpya" if has_site else "mfano wa tovuti yenu"
-    return f"Tumewaandalia bure {what}, ifungueni hapa:\n{site_url}"
+    what = "a free sample of a new website" if has_site else "a free sample website"
+    return f"We've prepared {what} for your business. You can view it here:\n\n{site_url}"
 
 
 def _assemble(lead: Lead, opening: str, benefits, has_site: bool, channel: str) -> str:
     name = lead.business_name or _domain(lead.website)
-    parts = [f"Habari za kazi, {name}!" if channel == "whatsapp" else f"Habari {name},", opening]
+    parts = [f"Hello, {name}!" if channel == "whatsapp" else f"Hello {name},", opening]
     site = _site_url(lead)
     sample = (_site_line(site, has_site=has_site) if site
               else _poster_line(_poster_url(lead), has_site=has_site))
     if sample:
         parts.append(sample)
-    intro = "Tovuti mpya ingekuwa:" if has_site else "Tovuti yenu ingekuwa na:"
-    parts.append(f"{intro}\n{_bullets(benefits)}")
-    parts.append(ASK_SW)
+    intro = "Your new website could have:" if has_site else "Your website could include:"
+    parts.append(f"{intro}\n\n{_bullets(benefits)}")
+    parts.append(_ask(channel))
     if channel == "whatsapp":
-        parts.append(f"{sender_name()} · JamiiTek\nWhatsApp {_our_phone()} · jamiitek.com")
+        parts.append(f"{sender_name()} · JamiiTek\n\nWhatsApp: {_our_phone()} · jamiitek.com")
     else:
         email = getattr(settings, "CONTACT_EMAIL", "info@jamiitek.com")
-        parts.append(f"Kila la heri,\n{sender_name()}\nJamiiTek Digital Agency, Dar es Salaam\n"
+        parts.append(f"Best regards,\n{sender_name()}\nJamiiTek Digital Agency, Dar es Salaam\n"
                      f"WhatsApp: {_our_phone()}\nEmail: {email}\nwww.jamiitek.com")
-    parts.append(OPT_OUT_SW)
+    parts.append(OPT_OUT)
     return "\n\n".join(parts)
 
 
@@ -255,8 +272,8 @@ def draft_body(lead: Lead) -> str:
 def subject_for(lead: Lead) -> str:
     name = lead.business_name or _domain(lead.website)
     if lead.website:
-        return f"{name}: ripoti ya bure ya tovuti yenu"
-    return f"{name}: mfano wa bure wa tovuti yenu"
+        return f"{name}: a free check of your website"
+    return f"{name}: a free sample website for your business"
 
 
 def make_drafts(lead: Lead) -> list:
@@ -307,13 +324,13 @@ def sms_body(lead: Lead) -> str:
     William, Dec 28: "namba nyingi sio za WhatsApp"."""
     name = lead.business_name or _domain(lead.website)
     site = _site_url(lead)
-    what = ("tovuti mpya" if lead.website else "tovuti yenu")
-    lines = [f"Habari {name}, mimi ni {sender_name()} wa JamiiTek."]
+    what = ("a new website" if lead.website else "your website")
+    lines = [f"Hello {name}, I'm {sender_name()} from JamiiTek."]
     if site:
-        lines.append(f"Tumewaandalia bure mfano wa {what}: {site}")
+        lines.append(f"We've made a free sample of {what}: {site}")
     else:
-        lines.append(f"Tunaweza kuwaandalia bure mfano wa {what}.")
-    lines.append(f"Mkipenda jibu NDIYO au piga {_our_phone()}. Kuacha jibu ACHA.")
+        lines.append(f"We can make a free sample of {what}.")
+    lines.append(f"Interested? Reply YES or call {_our_phone()}. Reply STOP to opt out.")
     return " ".join(lines)
 
 

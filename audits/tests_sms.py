@@ -27,7 +27,7 @@ class NotWhatsappTests(TestCase):
         sms = lead.outreach.get(channel="sms")
         self.assertEqual(sms.to_address, "255718078846")
         self.assertLessEqual(len(sms.body), 320)
-        self.assertIn("ACHA", sms.body)
+        self.assertIn("Reply STOP", sms.body)
         self.assertTrue(outreach.send_link(sms).startswith("sms:+255718078846?body="))
         # Email comes first now; the call script is there.
         report = pipeline_board.lead_report(lead)
