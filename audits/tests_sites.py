@@ -157,7 +157,7 @@ class SiteTests(TestCase):
         lead_pipeline.draft(state)
         msg = Outreach.objects.get(lead=self.lead)
         self.assertIn("https://scan.example/mfano/", msg.body)
-        self.assertIn("ifungueni hapa", msg.body)
+        self.assertIn("You can view it here:", msg.body)
         self.assertEqual(msg.preview_url, sites.site_url(self.lead))
 
     def test_site_action_redrafts_unsent(self):

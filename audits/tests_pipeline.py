@@ -135,7 +135,7 @@ class PipelineStepTests(TestCase):
         wa = lead.outreach.get(channel=Outreach.Channel.WHATSAPP)
         self.assertEqual(wa.to_address, "255754123456")
         self.assertIn("Mama Asha", wa.body)
-        self.assertIn("ACHA", wa.body)
+        self.assertIn("reply STOP", wa.body)
         self.assertTrue(outreach.send_link(wa).startswith("https://wa.me/255754123456?text="))
         mail = lead.outreach.get(channel=Outreach.Channel.EMAIL)
         self.assertTrue(outreach.send_link(mail).startswith("mailto:mama@example.com?subject="))
@@ -402,14 +402,16 @@ class PremiumMessageTests(TestCase):
                                    category="bar", industry="food", phone="0718078846",
                                    status=Lead.Status.AUDITED, opportunity=80)
         body = outreach.draft_body(lead)
-        self.assertTrue(body.startswith("Habari za kazi, Liary's Bar And Guest House!"))
-        self.assertIn("Mimi ni William kutoka JamiiTek", body)
-        self.assertIn('"guest house Mbeya"', body)   # the name says it takes guests
+        self.assertTrue(body.startswith("Hello, Liary's Bar And Guest House!"))
+        self.assertIn("My name is William from JamiiTek, based in Dar es Salaam", body)
+        self.assertIn("on online maps in Mbeya", body)
+        self.assertNotIn("Google Maps", body)      # the leads come from OSM / Overture
+        self.assertIn('"guest houses in Mbeya"', body)   # the name says it takes guests
         self.assertEqual(outreach.category_label(lead), "Nyumba ya wageni")
-        self.assertIn("• Kitufe cha WhatsApp na simu", body)
-        self.assertIn("jibu NDIYO", body)
-        self.assertIn("WhatsApp 0750 910 158", body)
-        self.assertTrue(body.endswith("jibu ACHA."))
+        self.assertIn("• WhatsApp and call buttons", body)
+        self.assertIn("simply reply *YES*", body)
+        self.assertIn("WhatsApp: 0750 910 158 · jamiitek.com", body)
+        self.assertTrue(body.endswith("just reply STOP."))
         self.assertNotIn("/pitch/", body)          # no poster yet: no link
 
     def test_poster_link_goes_in_the_message(self):
@@ -422,11 +424,12 @@ class PremiumMessageTests(TestCase):
         self.assertEqual(len(made), 2)
         wa = lead.outreach.get(channel="whatsapp")
         self.assertIn(f"/pitch/{poster.pk}.jpg", wa.body)
-        self.assertIn("mnavyoweza kuonekana mtandaoni", wa.body)
+        self.assertIn("how your business could look online", wa.body)
         self.assertEqual(wa.preview_url.split("/")[-1], f"{poster.pk}.jpg")
         mail = lead.outreach.get(channel="email")
-        self.assertTrue(mail.body.startswith("Habari Kili Cottages Moshi,"))
-        self.assertEqual(mail.subject, "Kili Cottages Moshi: mfano wa bure wa tovuti yenu")
+        self.assertTrue(mail.body.startswith("Hello Kili Cottages Moshi,"))
+        self.assertIn("simply reply YES and", mail.body)   # no WhatsApp stars in email
+        self.assertEqual(mail.subject, "Kili Cottages Moshi: a free sample website for your business")
 
     @override_settings(STUDIO_PITCH_URL="https://studio.example", STUDIO_PITCH_KEY="k")
     @mock.patch("audits.studio.requests.post")
